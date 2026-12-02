@@ -126,7 +126,7 @@ function syncBattle(){
   el('hint').textContent=ended?'Encounter complete.':fighting?'Formation locked.':'Drag to position. Tap a hero to inspect.';
   if(!ended&&!fighting) {el('cue').classList.remove('flare');el('cue').textContent='';lastCue=-10}
   if(ended){el('victory-tag').textContent=mode==='trial'?'Trial complete':'Expedition';el('outcome-title').textContent=current.done;if(el('result').textContent===current.done)el('result').textContent=current.title+' · '+labelTime(current.t);tone(current.done==='Victory'?390:240,current.done==='Victory'?660:120,.28)}
-  drawTraits();benchUI();updateEquipmentBagButton();el('chart-hotkey').disabled=fighting;el('maptab').disabled=fighting;el('trialtab').disabled=fighting;
+  drawTraits();benchUI();updateEquipmentBagButton();adventureHUD();el('chart-hotkey').disabled=fighting;el('maptab').disabled=fighting;el('trialtab').disabled=fighting;
   if(mode==='run'&&!fighting&&!ended&&run.gear.includes('metronome'))el('hint').textContent='Backline Metronome: bottom row gains +5% speed every 5s.';
   if(tutorialActive)refreshLesson();
   grid.classList.toggle('backbeat',mode==='run'&&!fighting&&!ended&&run.gear.includes('metronome'));
@@ -216,7 +216,7 @@ function chartScene(r,preview,scrollPosition){
   const ahead=layers[pick.floor+1].filter(n=>pick.next.includes(n.lane));
   nodeText(info,'p',['Next stop',...ahead.map(routeLabel)].join(' · '),'next-stops');
  }
- if(!r)domButton(scout,'Set sail',()=>startRun(state.seed),'primary');
+ if(!r)domButton(scout,'Set sail',()=>embarkMenu(state.seed),'primary');
  else if(canEnter)domButton(scout,'Take passage',()=>enterNode(pick),'primary');
  else if(currentStop&&pick===currentStop)domButton(scout,'Enter formation',beginRunBattle,'primary');
  else domButton(scout,'Back to my route',()=>chartScene(r),'primary');

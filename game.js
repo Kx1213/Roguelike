@@ -268,7 +268,7 @@ for(let i=0;i<boardCols*boardRows;i++){
  if(canDeployAt(i%boardCols,Math.floor(i/boardCols)))tile.dataset.deployable='true';
  grid.append(tile);tiles.push(tile);
 }
-function fight(){if((tutorialActive&&!practiceFrontReady())||!ready||current.on||current.done||!current.units.length)return;clearPieceDrag();bindFormation(current,mode==='run'&&run.gear.includes('metronome'));if(mode==='run'&&run.gear.includes('bulwark'))for(const u of current.units.filter(v=>v.y===frontRow))addShield(current,u,'canvas',u.maxHP*.14,8);current.on=true;el('phase').textContent='Battle';el('fight').disabled=true;el('star').disabled=true;el('boss').disabled=true;el('feed').replaceChildren();appendLog(current.title+' · '+current.enemies.length+' enemies',0);drawControls();syncBattle()}
+function fight(){if((tutorialActive&&!practiceFrontReady())||!ready||current.on||current.done||!current.units.length)return;clearPieceDrag();if(mode==='run'&&!tutorialActive)commandFormation(current,run);bindFormation(current,mode==='run'&&run.gear.includes('metronome'));if(mode==='run'&&run.gear.includes('bulwark'))for(const u of current.units.filter(v=>v.y===frontRow))addShield(current,u,'canvas',u.maxHP*.14,8);current.on=true;el('phase').textContent='Battle';el('fight').disabled=true;el('star').disabled=true;el('boss').disabled=true;el('feed').replaceChildren();appendLog(current.title+' · '+current.enemies.length+' enemies',0);drawControls();syncBattle()}
 el('fight').onclick=fight;
 el('reset').onclick=()=>mode==='run'?beginRunBattle():resetTrial();el('boss').onchange=resetTrial;el('star').onchange=resetTrial;
 function showView(name){

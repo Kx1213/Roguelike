@@ -220,7 +220,7 @@ function recruitOffers(r,opening=false,random=Math.random){
 }
 function newExpedition(){
  const r={version:5,chartVersion:2,act:0,depth:0,seed:Math.floor(Math.random()*0x100000000),trail:[],history:[],phase:'recruit',returnTo:'route',
-  gold:balance.openingGold,hp:balance.hp,exp:0,nextPiece:0,pieces:{},field:Array(9).fill(null),bench:Array(benchSize).fill(null),formation:{},gear:[],crystals:{},bag:[],patrolWins:0,focus:[null,null],masks:[],streak:0,chest:0,stock:[]};
+  world:'original',commander:'snowball',nextCommand:0,winChain:0,cards:[],gold:balance.openingGold,hp:balance.hp,exp:0,nextPiece:0,pieces:{},field:Array(9).fill(null),bench:Array(benchSize).fill(null),formation:{},gear:[],crystals:{},bag:[],patrolWins:0,focus:[null,null],masks:[],streak:0,chest:0,stock:[]};
  r.offers=recruitOffers(r,true);return r;
 }
 function rewardGold(r,n){

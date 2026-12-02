@@ -22,11 +22,14 @@ function loadRun(){
    r.chartVersion=2;r.legacyChart={act:r.act,floor:r.trail.length-1};
    try{localStorage.setItem(runKey,JSON.stringify(r))}catch{}
   }
-  restoreEquipment(r);restoreProgression(r);return r;
+  restoreEquipment(r);restoreProgression(r);restoreCommand(r);return r;
  }catch{}return null;
 }
 run=loadRun();
-function startRun(seed){run=newExpedition();if(Number.isInteger(seed))run.seed=seed;persist();drawMap()}
+function startRun(seed,world='original',commander='snowball'){
+ const profile=commandProfile();
+ if(!worldPacks[world]||!commanders[commander]||!commanderAvailable(commander,profile))return;
+ run=newExpedition();Object.assign(run,{world,commander,passive:!!profile['passive-'+commander]});if(Number.isInteger(seed))run.seed=seed;persist();drawMap()}
 function domButton(box,label,fn,kind=''){const b=document.createElement('button');b.type='button';b.textContent=label;b.className=kind;b.onclick=fn;box.append(b);return b}
 function nodeText(box,tag,value,cls=''){const n=document.createElement(tag);n.className=cls;n.textContent=value;box.append(n);return n}
 function goldCaption(){return run.gold+' gold'}
@@ -93,6 +96,14 @@ function itemShop(box){
   },'card item-card');const sold=run.gear.includes(id);b.disabled=sold||run.gold<item.price;
   b.innerHTML='<span class="price">'+item.price+' g</span><img alt="" src="'+assetPath('assets/traits/'+item.icon+'.png')+'"><strong>'+item.name+'</strong><span>'+item.text+'</span><em>'+(sold?'Owned':traits.includes(id)?'Equip to one piece':'Applies to formation')+'</em>';
  }
+ const remaining=Object.keys(powerCards).filter(id=>!run.cards.includes(id));
+ if(remaining.length){
+  nodeText(box,'h3','Power cards');
+  for(const id of remaining){
+   const card=powerCards[id],b=domButton(box,card.name+' · 4 gold',()=>{if(run.phase!=='market'||run.cards.includes(id)||run.gold<4)return;run.gold-=4;run.cards.push(id);persist();drawMap()});
+   b.title=card.effect;b.disabled=run.gold<4;nodeText(box,'small',card.effect);
+  }
+ }
  crystalsUI(box);domButton(box,'Return to chart',completeStop,'primary');
 }
 function eventStop(box){
@@ -102,7 +113,7 @@ function eventStop(box){
 }
 function drawMap(){
  showView('expedition');document.body.dataset.act=String(run?.act||0);const box=el('run-content');box.replaceChildren();
- updateEquipmentBagButton();
+ updateEquipmentBagButton();adventureHUD();
  el('expedition').classList.toggle('shopping',['recruit','market','event','forge','armory'].includes(run?.phase));
  el('run-status').textContent=run?[acts[run.act].label,'Stop '+(run.depth+1)+'/13',goldCaption(),run.hp+' HP','EXP · '+run.exp,'Interest · +'+interest(run)+' gold'].join(' · '):'Act I · Greyharbor';
  if(!run){chartScene(null);return}
@@ -117,7 +128,7 @@ function drawMap(){
  }
  else if(['win','loss'].includes(run.phase)){
   nodeText(box,'h2',run.phase==='win'?(run.act===2?'The Gilded Company defeated':run.act?'The Clockworks cleared':'Greyharbor cleared'):'Expedition ended');nodeText(box,'p',acts[run.act].name);
-  domButton(box,'Start a new expedition',startRun,'primary');
+  domButton(box,'Start a new expedition',()=>embarkMenu(),'primary');
  }else chartScene(run);
 }
 function assignPositions(){
@@ -191,6 +202,7 @@ function finishBattle(){
   el('result').textContent='Defeat · −'+damage+' HP · '+run.hp+' HP';
   el('runback').textContent='View expedition';
  }
+ rewardCommand(run,current.done==='Victory');updateCommandRecord(run,n,current.done==='Victory',['loss','win'].includes(run.phase));
  persist();el('runback').hidden=false;el('reset').disabled=true;
 }
 function restoreTrial(){mode='trial';el('boss').parentElement.hidden=false;el('star').parentElement.hidden=false;el('crew-title').textContent='The casting crew';el('runback').hidden=true;el('reset').disabled=false;el('boss').value='iron-ram';positions=clonePos(basePositions);resetTrial()}
@@ -251,7 +263,7 @@ function forgeUI(box){
 }
 function completeStop(){
  if(!['market','event','forge'].includes(run.phase))return;
- run.exp+=balance.expPerStop;nextFloor(run,false);persist();drawMap();
+ run.exp+=balance.expPerStop;if(run.passive&&run.commander==='adaptive'&&['forge','market'].includes(run.phase))run.freeRerolls=(run.freeRerolls||0)+1;nextFloor(run,false);persist();drawMap();
 }
 function enterNode(n){
  if(run.phase!=='route'||!choicesAt(run).some(v=>v.lane===n.lane&&v.floor===n.floor))return;

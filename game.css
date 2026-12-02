@@ -51,6 +51,11 @@ button.hero-target, button.hero-target:enabled:active {
 .hero-attributes { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; padding-block: 10px; border-block: 1px solid var(--line); }
 .hero-attributes dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .hero-actions { display: flex; gap: 8px; align-items: center; }
+#adventure-hud { position:absolute; top:3px; left:50%; transform:translateX(-50%); z-index:5; display:flex; align-items:center; gap:6px; background:#17282cfa; padding:3px 7px; border:1px solid var(--line); color:#f3dda5; font:12px system-ui; }
+body:has(#adventure-hud:not([hidden])) .pennant { top:28px; }
+#guide:not([hidden]) ~ #adventure-hud,body[data-view="guide"] #adventure-hud { display:none; }
+.loot-card[aria-pressed="true"] { outline:2px solid #f4d887; }
+@media(max-height:560px) and (orientation:landscape){#adventure-hud{position:absolute; top:auto; bottom:max(2px,env(safe-area-inset-bottom)); left:7px;transform:none;gap:4px;font-size:10px;max-width:65vw}body:has(#adventure-hud:not([hidden])) .pennant{top:0}}
 .hero-equipment { margin: 12px 0; }
 #bag-open { position:relative; }
 body[data-view="guide"] #bag-open { display:none; }
