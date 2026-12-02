@@ -76,7 +76,8 @@ const finalSquads={
  'iron-ram':['iron-ram','brindle','pip','rook','mara','fen'],
  'glass-moth':['glass-moth','cog','sabra','oriel','seam','wick','halden','ledger','lark']
 };
-const squadNames={'iron-ram':'Iron Ram Company','glass-moth':'Glass Moth Guard'};
+finalSquads.lockbox=['lockbox','oriel','halden','edda','lark','sabra','seam','toll','rook','mara'];
+const squadNames={lockbox:'The Gilded Company','iron-ram':'Iron Ram Company','glass-moth':'Glass Moth Guard'};
 function newTrial(pos,star,bossID){
  const units=trialCrew.map(id=>crewUnit(id,pos[id],star&&id==='mara'?2:1)),b=bossBook[bossID];applyRoleStats(units);
  const enemies=enemyFormation(finalSquads[bossID].slice(0,4),b.hp,b.atk*1.35,b.period);

@@ -10,7 +10,7 @@ function loadRun(){
  try{
   const saved=JSON.parse(localStorage.getItem(runKey));
   const r=[4,5].includes(saved?.version)?saved:migratePieces(saved);
-  if(!r||![0,1].includes(r.act)||!Number.isInteger(r.depth)||r.depth<0||r.depth>preBossFloors||!Array.isArray(r.trail)||!Array.isArray(r.focus)||!Array.isArray(r.field)||!Array.isArray(r.bench)||!r.pieces)return null;
+  if(!r||!acts[r.act]||!Number.isInteger(r.depth)||r.depth<0||r.depth>preBossFloors||!Array.isArray(r.trail)||!Array.isArray(r.focus)||!Array.isArray(r.field)||!Array.isArray(r.bench)||!r.pieces)return null;
   if(saved.version!==5){
    // Rotate the old left-side formation, keeping pieces in the same relative order.
    for(const [key,pos] of Object.entries(r.formation||{})){
@@ -112,11 +112,11 @@ function drawMap(){
  else if(run.phase==='event')eventStop(box);
  else if(run.phase==='forge')forgeUI(box);
  else if(run.phase==='crossing'){
-  nodeText(box,'h2','The quay is clear');nodeText(box,'p','Your crew, gold and crystals travel on. In the Clockworks, add a second focus.');
-  domButton(box,'Enter the Clockworks',()=>{crossToClockworks(run);persist();drawMap()},'primary');
+  nodeText(box,'h2',run.act?'The Clockworks cleared':'The quay is clear');nodeText(box,'p',run.act?'Your crew enters the Last Exchange. Name a legendary recruit at the counter.':'Your crew, gold and crystals travel on. In the Clockworks, add a second focus.');
+  domButton(box,run.act?'Enter the Last Exchange':'Enter the Clockworks',()=>{crossToClockworks(run);persist();drawMap()},'primary');
  }
  else if(['win','loss'].includes(run.phase)){
-  nodeText(box,'h2',run.phase==='win'?(run.act?'The Clockworks cleared':'Greyharbor cleared'):'Expedition ended');nodeText(box,'p',acts[run.act].name);
+  nodeText(box,'h2',run.phase==='win'?(run.act===2?'The Gilded Company defeated':run.act?'The Clockworks cleared':'Greyharbor cleared'):'Expedition ended');nodeText(box,'p',acts[run.act].name);
   domButton(box,'Start a new expedition',startRun,'primary');
  }else chartScene(run);
 }
@@ -133,13 +133,13 @@ function assignPositions(){
  return result;
 }
 function encounterEnemies(state,n){
- const ids=enemyRoster(state,n),act=state.act,depth=n.floor,elite=n.kind==='elite';
+ const ids=enemyRoster(state,n),act=state.act,depth=n.floor,elite=n.kind==='elite',tuning=balance.acts[act];
  if(n.kind==='boss'){
-  return enemyFormation(ids,act?17200:6500,act?570:295,act?1.15:1.35,act?12:6);
+  return enemyFormation(ids,tuning.bossHP,tuning.bossAttack,tuning.bossPeriod,6*(act+1));
  }else{
   const threat=elite?1.5:n.risk==='dangerous'?1.22:n.risk==='sheltered'?.8:1;
-  const hp=(characters[n.enemy].stats[0]*.62+(act?3400:330)+depth*(act?300:170))*threat;
-  const attack=((act?135:43)+depth*(act?9:6))*(elite?1.55:1.3*threat);
+  const hp=(characters[n.enemy].stats[0]*.62+tuning.hp+depth*tuning.hpStep)*threat;
+  const attack=(tuning.attack+depth*tuning.attackStep)*(elite?1.55:1.3*threat);
   return enemyFormation(ids,hp,attack,elite?1.35:1.55,act*9);
  }
 }
@@ -174,7 +174,7 @@ function finishBattle(){
    }
   }
   if(n.kind==='boss'){
-   run.phase=run.act===0?'crossing':'win';el('runback').textContent=run.act===0?'Beyond the quay':'View expedition';
+   run.phase=run.act<acts.length-1?'crossing':'win';el('runback').textContent=run.act===0?'Beyond the quay':'View expedition';
   }else{
    const passed=choicesAt(run).filter(v=>v.lane!==n.lane&&v.enemy).map(v=>v.enemy);
    for(const id of passed)run.masks=[...run.masks.filter(v=>v!==id),id].slice(-2);
@@ -205,6 +205,13 @@ function planningUI(box){
  nodeText(head,'span','EXP · '+run.exp+(threshold?' / '+threshold:''));
  if(threshold)domButton(head,'Buy EXP · 4 gold',()=>{if(purchaseExp(run)){persist();drawMap()}}).disabled=run.gold<balance.expPrice;
  const inputs=document.createElement('div');inputs.className='plan-inputs';panel.append(inputs);
+ if(run.act===2){
+  const label=nodeText(inputs,'label','Legendary contract');
+  const sel=document.createElement('select');sel.add(new Option('Choose a recruit',''));
+  for(const u of ROSTER.filter(v=>v.cost===5))sel.add(new Option(u.name,u.id));
+  sel.value=run.legendary||'';sel.onchange=()=>{run.legendary=sel.value;persist()};label.append(sel);
+  nodeText(label,'small','One guaranteed copy on each new shelf.');
+ }
  target.forEach((t,index)=>{
   const label=document.createElement('label');nodeText(label,'small',index?'Second focus':'First focus');
   const select=document.createElement('select');select.setAttribute('aria-label',index?'Second focus':'First focus');

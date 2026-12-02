@@ -1,11 +1,13 @@
 // A trail stores the lane taken on each floor. The seed reproduces both charts on reload.
 const acts = [
  {name:'Greyharbor Quay',label:'Act I',boss:'iron-ram',scene:'quay',enemies:['pip','wisp','brindle','rook','mora','toll','wick','minnow','nib','vesper','fen','cog']},
- {name:'The Clockworks',label:'Act II',boss:'glass-moth',scene:'clockworks',enemies:['cog','cinch','umber','oarlock','ledger','seam','sabra','oriel','edda','halden','lark','lockbox']}
+ {name:'The Clockworks',label:'Act II',boss:'glass-moth',scene:'clockworks',enemies:['cog','cinch','umber','oarlock','ledger','seam','sabra','oriel','edda','halden','lark','lockbox']},
+ {name:'The Last Exchange',label:'Act III',boss:'lockbox',scene:'playhouse',enemies:['lockbox','oriel','halden','lark','edda','sabra','seam','umber','fen','vesper']}
 ];
 const floorMix = [
  ['BBB','BEM','BXB','MEB','BBX','EMB','BXB','MBE','F','BXB','EMB','XMB','Z'],
- ['BBB','XMB','BEB','XBM','EXB','BME','XBX','BEM','F','XEB','BMX','XXM','Z']
+ ['BBB','XMB','BEB','XBM','EXB','BME','XBX','BEM','F','XEB','BMX','XXM','Z'],
+ ['BBB','MXB','EXB','BMX','EXX','MBE','XBX','EMX','F','XBB','XEM','XXB','Z']
 ];
 const nodeTypes = {B:'battle',X:'elite',E:'event',M:'market',F:'forge',Z:'boss'};
 const nodeLabels = {battle:'Patrol',elite:'Elite patrol',event:'Night watch',market:'Item market',forge:'Crystal forge',boss:'Boss'};
@@ -74,7 +76,7 @@ function enemyRoster(r,n){
  const partner=pool.find(id=>melee(id)!==melee(n.enemy));
  return [n.enemy,partner,...pool.filter(id=>id!==partner)].slice(0,count);
 }
-function encounterTitle(n){return squadNames[n.enemy]||characters[n.enemy].name+' · '+nodeLabels[n.kind]}
+function encounterTitle(n){return n.kind==='boss'?squadNames[n.enemy]:characters[n.enemy].name+' · '+nodeLabels[n.kind]}
 function choicesAt(r){
  const chart=routeChart(r);if(!r.depth)return chart[0];
  const previous=chart[r.depth-1].find(n=>n.lane===r.trail[r.depth-1]);
@@ -166,7 +168,7 @@ function plans(r){
 function setFocus(r,index,trait){
  if(index===0){r.focus[0]=traits.includes(trait)?trait:null;
   if(!complementary(plans(r)[0]).includes(r.focus[1]))r.focus[1]=null;
- }else if(r.act===1)r.focus[1]=complementary(plans(r)[0]).includes(trait)?trait:null;
+ }else if(r.act>=1)r.focus[1]=complementary(plans(r)[0]).includes(trait)?trait:null;
 }
 function formationCounts(r,ids=fieldKeys(r)){
  const groups={};
@@ -201,6 +203,7 @@ function recruitOffers(r,opening=false,random=Math.random){
  const pick=list=>list[Math.floor(random()*list.length)];
  const bag=eligible.length?eligible:ROSTER;
  const shelf=[];
+ if(r.act===2&&r.legendary&&characters[r.legendary]?.cost===5)shelf.push(r.legendary);
  if(opening){
   for(const melee of [true,false])shelf.push(pick(ROSTER.filter(u=>u.cost===1&&(u.stats[9]===1)===melee)).id);
  }
@@ -221,7 +224,7 @@ function newExpedition(){
  r.offers=recruitOffers(r,true);return r;
 }
 function rewardGold(r,n){
- if(n.kind==='boss')return r.act===0?8:0;
+ if(n.kind==='boss')return r.act<acts.length-1?8+4*r.act:0;
  const bonus=n.kind==='elite'?4:n.risk==='dangerous'?2:n.risk==='sheltered'?-1:0;
  return balance.acts[r.act].reward+bonus;
 }
@@ -229,9 +232,9 @@ function nextFloor(r,shopping){
  r.depth++;r.phase=shopping?'recruit':'route';r.returnTo='route';r.stock=[];r.offers=recruitOffers(r);
 }
 function crossToClockworks(r){
- if(r.phase!=='crossing'||r.act!==0)return;
+ if(r.phase!=='crossing'||r.act>=acts.length-1)return;
  r.patrolWins=0;
- r.history.push([...r.trail]);r.act=1;r.depth=0;r.trail=[];r.phase='recruit';r.returnTo='route';r.stock=[];r.offers=recruitOffers(r);
+ r.history.push([...r.trail]);r.act++;r.depth=0;r.trail=[];r.phase='recruit';r.returnTo='route';r.stock=[];r.offers=recruitOffers(r);
 }
 function migratePieces(old){
  if(![1,2,3].includes(old?.version)||!Array.isArray(old.owned)||!old.owned.every(id=>characters[id]))return null;

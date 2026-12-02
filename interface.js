@@ -208,10 +208,10 @@ function chartScene(r,preview,scrollPosition){
   const img=new Image();img.alt='';img.src=spritePath(pick.enemy);lead.append(img);
  }
  const reward=pick&&rewardGold(state,pick);
- nodeText(info,'p',pick?(descriptions[pick.kind]||enemyRoster(state,pick).length+' enemies · +'+reward+' gold'):'Start with 7 gold. Your crew travels through both acts.');
+ nodeText(info,'p',pick?(descriptions[pick.kind]||enemyRoster(state,pick).length+' enemies · +'+reward+' gold'):'Start with 7 gold. Lead your crew through three acts.');
  if(pick&&dropsEquipment(state,pick)&&(pick.kind!=='battle'||pick.floor===state.depth))
   nodeText(info,'p','Equipment chest · Choose one of three','next-stops');
- if(pick?.kind==='boss')nodeText(info,'p',state.act?'Boss goal · Six in one role and six in one faction together.':'Boss goal · Six in one role or one faction.','next-stops');
+ if(pick?.kind==='boss')nodeText(info,'p',state.act===2?'Boss goal · Three-star carry with equipment and cards.':state.act?'Boss goal · Six in one role and six in one faction together.':'Boss goal · Six in one role or one faction.','next-stops');
  if(pick&&pick.next.length){
   const ahead=layers[pick.floor+1].filter(n=>pick.next.includes(n.lane));
   nodeText(info,'p',['Next stop',...ahead.map(routeLabel)].join(' · '),'next-stops');

@@ -1,5 +1,9 @@
 (() => {
  const strings = new Map(Object.entries({
+ "The Last Exchange":"终末交易所","Act III":"第三幕","The Gilded Company":"鎏金战团","The Gilded Company defeated":"已击败鎏金战团",
+ "Your crew enters the Last Exchange. Name a legendary recruit at the counter.":"船员将进入终末交易所。可在招募处指定一名传说角色。",
+ "Enter the Last Exchange":"进入终末交易所","Legendary contract":"传说契约","Choose a recruit":"选择招募目标","One guaranteed copy on each new shelf.":"每次刷新至少出现一名指定英雄。",
+ "Start with 7 gold. Lead your crew through three acts.":"以 7 金币起航，带领队伍挑战三幕远征。","Boss goal · Three-star carry with equipment and cards.":"首领目标 · 用装备和强化卡培养三星核心。",
  "EXP":"经验","Interest":"利息","Buy EXP":"购买经验","HP":"生命",
  "Equipment": "装备", "Equipment bag": "装备背包", "Equipment chest": "装备宝箱", "Open equipment chest": "打开装备宝箱",
  "Physical": "物理", "Magic": "法术", "Defense": "防御",
