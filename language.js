@@ -1,5 +1,6 @@
 (() => {
  const strings = new Map(Object.entries({
+ "EXP":"经验","Interest":"利息","Buy EXP":"购买经验","HP":"生命",
  "Equipment": "装备", "Equipment bag": "装备背包", "Equipment chest": "装备宝箱", "Open equipment chest": "打开装备宝箱",
  "Physical": "物理", "Magic": "法术", "Defense": "防御",
  "Whalehook": "猎鲸钩", "Gilt Foil": "鎏金刺剑", "Red Sash": "赤绸腰带",

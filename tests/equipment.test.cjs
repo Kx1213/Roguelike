@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const context = vm.createContext({});
-for (const file of ['roster.js', 'battle.js', 'campaign.js', 'equipment.js']) {
+for (const file of ['roster.js', 'balance.js', 'battle.js', 'campaign.js', 'equipment.js']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context, {filename:file});
 }
 vm.runInContext('const characters = Object.fromEntries(ROSTER.map(u => [u.id,u]))', context);

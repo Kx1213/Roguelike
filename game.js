@@ -1,6 +1,6 @@
 const el=id=>document.getElementById(id);
 const clonePos=obj=>Object.fromEntries(Object.entries(obj).map(([k,v])=>[k,[...v]]));
-let positions=clonePos(basePositions),speed=1,acc=0,scene,run=null,mode='trial',current=newTrial(positions,false,'iron-ram'),logLines=[],ready=false;
+let positions=clonePos(basePositions),acc=0,scene,run=null,mode='trial',current=newTrial(positions,false,'iron-ram'),logLines=[],ready=false;
 let tiles=[];
 const labelTime=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
 // World-space framing. The HTML tiles and the painted actors share the same play area.
@@ -162,12 +162,15 @@ function createScene(){
 function updateScene(_,ms){
  if(!ready||el('trial').hidden||el('overlay').open||(!current.on&&!current.done)||(current.done&&tailTime>=1.25))return;
  if(current.on&&!current.done){
-  acc+=Math.min(ms,120)*speed;
+  let frame=Math.min(ms,120);
+  // Split a frame that spans the 20-second boundary in wall-clock time.
+  const normal=Math.min(frame,Math.max(0,(balance.overtime-current.t)*1000-acc));
+  acc+=normal+(frame-normal)*2;
   while(acc>=100&&!current.done){acc-=100;advanceTrial(current);showEvents(current.events);reactTo(current.events);
    if(current.done){current.on=false;tailTime=0;el('phase').textContent=current.done;el('result').textContent=current.done;finishBattle();syncBattle()}
   }
-  healthHUD();el('time').textContent=labelTime(current.t);el('brood').textContent=current.hatch;el('cover').textContent=current.shots;
- }else if(current.done)tailTime=Math.min(1.25,tailTime+ms/1000*speed);
+  el('speed').hidden=combatSpeed(current.t)===1;healthHUD();el('time').textContent=labelTime(current.t);el('brood').textContent=current.hatch;el('cover').textContent=current.shots;
+ }else if(current.done)tailTime=Math.min(1.25,tailTime+ms/1000*combatSpeed(current.t));
  renderStage();
 }
 function renderStage(){
@@ -227,7 +230,7 @@ function appendLog(message,t){
 }
 
 function refillUI(){
- acc=0;cleanFx();el('time').textContent='00:00';el('phase').textContent='Formation';el('result').textContent='';el('brood').textContent='0';el('cover').textContent='0';el('feed').innerHTML='<li>Position your crew and start the fight.</li>';logLines=[];
+ acc=0;el('speed').hidden=true;cleanFx();el('time').textContent='00:00';el('phase').textContent='Formation';el('result').textContent='';el('brood').textContent='0';el('cover').textContent='0';el('feed').innerHTML='<li>Position your crew and start the fight.</li>';logLines=[];
  el('fight').disabled=!ready;el('boss').disabled=mode==='run';el('star').disabled=mode==='run';
  drawControls();renderStage();if(typeof syncBattle==='function')syncBattle();
 }
@@ -266,7 +269,7 @@ for(let i=0;i<boardCols*boardRows;i++){
  grid.append(tile);tiles.push(tile);
 }
 function fight(){if((tutorialActive&&!practiceFrontReady())||!ready||current.on||current.done||!current.units.length)return;clearPieceDrag();bindFormation(current,mode==='run'&&run.gear.includes('metronome'));if(mode==='run'&&run.gear.includes('bulwark'))for(const u of current.units.filter(v=>v.y===frontRow))addShield(current,u,'canvas',u.maxHP*.14,8);current.on=true;el('phase').textContent='Battle';el('fight').disabled=true;el('star').disabled=true;el('boss').disabled=true;el('feed').replaceChildren();appendLog(current.title+' · '+current.enemies.length+' enemies',0);drawControls();syncBattle()}
-el('fight').onclick=fight;el('speed').onclick=()=>{speed=speed===1?2:1;el('speed').textContent='Speed ×'+speed};
+el('fight').onclick=fight;
 el('reset').onclick=()=>mode==='run'?beginRunBattle():resetTrial();el('boss').onchange=resetTrial;el('star').onchange=resetTrial;
 function showView(name){
  clearPieceDrag();

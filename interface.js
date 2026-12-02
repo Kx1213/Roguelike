@@ -246,8 +246,7 @@ el('guideback').onclick=()=>previousView==='expedition'?drawMap():(showView('tri
 el('fight').onclick=()=>{if(current.done&&mode==='trial'){resetTrial();return}fight()};
 el('reset').addEventListener('click',closePanel);el('overlay').addEventListener('click',e=>{if(e.target===el('overlay'))closePanel()});
 document.addEventListener('keydown',e=>{if(e.repeat||el('entry').open)return;if(e.key==='Escape'&&!el('overlay').open){e.preventDefault();openPanel('menu')}else if(e.code==='Space'&&!el('overlay').open&&!el('trial').hidden&&!e.target.closest('button,select,input')){e.preventDefault();if(!el('fight').disabled&&!el('fight').hidden)el('fight').click()}});
-el('speed').onclick=()=>{speed=speed===1?2:1;el('speed').textContent=speed+'×'};
-el('speed').title='Change battle speed';syncBattle();drawMap();
+syncBattle();drawMap();
 
 // Capture the activation before a shop, map or modal replaces its controls.
 const actionable='button:enabled,select:enabled,input:enabled,a[href],summary';

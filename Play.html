@@ -7,7 +7,7 @@
 <button id="coach-action" class="primary" hidden></button></aside>
 <div class="field"><div id="board" aria-label="Formation board"><div id="grid"></div><div id="vfx"></div><div id="hero-targets"></div></div></div>
 <div id="cue" aria-live="polite"></div><section id="outcome" hidden><small id="victory-tag"></small><h2 id="outcome-title"></h2><p id="result" role="status"></p></section>
-<footer class="dock"><section class="crew"><div class="hand-label"><h2 id="crew-title">Your formation</h2><span id="hint">Drag to position. Tap a hero to inspect.</span></div><div id="party"></div><div id="reserves" hidden></div></section><section class="orders"><div class="meters"><span><b id="brood">0</b> hatchlings</span><span><b id="cover">0</b> cover shots</span></div><div class="actions"><button id="recruit-shortcut" hidden>Recruit</button><button id="fight" class="gold-action" disabled>Engage</button><button id="runback" class="gold-action" hidden>Expedition map</button><button id="speed" class="metal">1×</button></div><button id="settings" class="plain">Trial settings</button></section></footer></main>
+<footer class="dock"><section class="crew"><div class="hand-label"><h2 id="crew-title">Your formation</h2><span id="hint">Drag to position. Tap a hero to inspect.</span></div><div id="party"></div><div id="reserves" hidden></div></section><section class="orders"><div class="meters"><span><b id="brood">0</b> hatchlings</span><span><b id="cover">0</b> cover shots</span></div><div class="actions"><button id="recruit-shortcut" hidden>Recruit</button><button id="fight" class="gold-action" disabled>Engage</button><button id="runback" class="gold-action" hidden>Expedition map</button><small id="speed" hidden>2×</small></div><button id="settings" class="plain">Trial settings</button></section></footer></main>
 <main id="expedition" hidden><div id="run-status"></div><section id="run-content"></section></main>
 <main id="guide" hidden><div class="folio"><article id="folio-detail"></article><section class="roster-side"><div class="folio-head"><h2>Field guide</h2><label><span class="sr">Filter by faction</span><select id="filter"><option>All factions</option></select></label></div><div id="catalog"></div><button id="guideback" class="plain">Close field guide</button></section></div></main>
 <dialog id="overlay"><section class="panel"><button id="dismiss" class="close" aria-label="Close">×</button><div id="menu-pane" hidden><small>Greyharbor</small><h2>The Second Move</h2><div class="menu-choices"><button id="resume">Return to game</button><button id="maptab">Expedition map</button><button id="trialtab">Battle trial</button><button id="codextab">Field guide</button><button id="open-settings">Settings</button><p id="sync-status" role="status" hidden>Your training record is saved on this device. It will sync the next time you sign in online.</p><button id="account-exit">Sign out</button><button id="sound">Sound · Off</button></div></div>
@@ -23,6 +23,7 @@
 </section></dialog>
 <script src="roster.js"></script>
 <script src="vendor/phaser.min.js"></script>
+<script src="balance.js"></script>
 <script src="battle.js"></script>
 <script src="heroes.js"></script>
 <script src="game.js"></script>

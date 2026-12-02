@@ -82,7 +82,7 @@ function choicesAt(r){
 }
 function encounterNode(r){return routeChart(r)[r.depth]?.find(n=>n.lane===r.trail[r.depth])}
 function slotLimit(r){
- return r.act===0?Math.max(r.legacySlots||0,Math.min(6,4+Math.floor(r.depth/3))):Math.min(9,7+Math.floor(r.depth/3));
+ return deploymentCap(r);
 }
 const factionList=[...new Set(ROSTER.map(u=>u.faction))];
 const traits=[...roles,...factionList];
@@ -217,13 +217,13 @@ function recruitOffers(r,opening=false,random=Math.random){
 }
 function newExpedition(){
  const r={version:5,chartVersion:2,act:0,depth:0,seed:Math.floor(Math.random()*0x100000000),trail:[],history:[],phase:'recruit',returnTo:'route',
-  gold:7,nextPiece:0,pieces:{},field:Array(9).fill(null),bench:Array(benchSize).fill(null),formation:{},gear:[],crystals:{},bag:[],patrolWins:0,focus:[null,null],masks:[],streak:0,chest:0,stock:[]};
+  gold:balance.openingGold,hp:balance.hp,exp:0,nextPiece:0,pieces:{},field:Array(9).fill(null),bench:Array(benchSize).fill(null),formation:{},gear:[],crystals:{},bag:[],patrolWins:0,focus:[null,null],masks:[],streak:0,chest:0,stock:[]};
  r.offers=recruitOffers(r,true);return r;
 }
 function rewardGold(r,n){
  if(n.kind==='boss')return r.act===0?8:0;
  const bonus=n.kind==='elite'?4:n.risk==='dangerous'?2:n.risk==='sheltered'?-1:0;
- return (r.act?5:4)+bonus;
+ return balance.acts[r.act].reward+bonus;
 }
 function nextFloor(r,shopping){
  r.depth++;r.phase=shopping?'recruit':'route';r.returnTo='route';r.stock=[];r.offers=recruitOffers(r);
@@ -243,7 +243,7 @@ function migratePieces(old){
   r.legacySlots=Math.min(6,(old.active||old.owned).length);r.phase=old.phase==='loss'?'loss':'recruit';
   if(old.phase==='win'){r.phase='crossing';r.depth=preBossFloors;r.trail=Array(preBossFloors+1).fill(1)}
  }
- r.gold=old.gold??r.gold;r.gear=old.gear||[];
+ delete r.exp;restoreProgression(r);r.gold=old.gold??r.gold;r.gear=old.gear||[];
  const main={};
  for(const hero of old.owned){
   const stars=old.ranks?.[hero]||1;main[hero]=mintPiece(r,hero,stars);

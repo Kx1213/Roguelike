@@ -22,7 +22,7 @@ function loadRun(){
    r.chartVersion=2;r.legacyChart={act:r.act,floor:r.trail.length-1};
    try{localStorage.setItem(runKey,JSON.stringify(r))}catch{}
   }
-  restoreEquipment(r);return r;
+  restoreEquipment(r);restoreProgression(r);return r;
  }catch{}return null;
 }
 run=loadRun();
@@ -98,13 +98,13 @@ function itemShop(box){
 function eventStop(box){
  nodeText(box,'h2',run.act?'The winding room':'The night watch');nodeText(box,'p',run.act?'The clockkeeper needs a hand winding the great spring. Take the shift pay or a fresh set of recruitment papers.':'The watchman offers pay for unloading a late ferry, or a fresh set of recruitment papers.');
  domButton(box,run.act?'Wind the great spring · +3 gold':'Unload the ferry · +3 gold',()=>{if(run.phase!=='event')return;run.gold+=3;completeStop()},'primary');
- domButton(box,'Take the papers · free recruit refresh',()=>{if(run.phase!=='event')return;run.freeRerolls=(run.freeRerolls||0)+1;nextFloor(run,true);persist();drawMap()});
+ domButton(box,'Take the papers · free recruit refresh',()=>{if(run.phase!=='event')return;run.exp+=balance.expPerStop;run.freeRerolls=(run.freeRerolls||0)+1;nextFloor(run,true);persist();drawMap()});
 }
 function drawMap(){
  showView('expedition');document.body.dataset.act=String(run?.act||0);const box=el('run-content');box.replaceChildren();
  updateEquipmentBagButton();
  el('expedition').classList.toggle('shopping',['recruit','market','event','forge','armory'].includes(run?.phase));
- el('run-status').textContent=run?[acts[run.act].label,'Stop '+(run.depth+1)+'/13',goldCaption()].join(' · '):'Act I · Greyharbor';
+ el('run-status').textContent=run?[acts[run.act].label,'Stop '+(run.depth+1)+'/13',goldCaption(),run.hp+' HP','EXP · '+run.exp,'Interest · +'+interest(run)+' gold'].join(' · '):'Act I · Greyharbor';
  if(!run){chartScene(null);return}
  if(run.phase==='recruit')recruitShop(box);
  else if(run.phase==='armory')equipmentChestUI(box);
@@ -161,11 +161,11 @@ function beginRunBattle(){
 function finishBattle(){
  if(mode!=='run'||!['battle','boss'].includes(run.phase))return;
  if(tutorialActive){run.phase='debrief';persist();return}
- const n=encounterNode(run);run.formation={...run.formation,...clonePos(positions)};
+ const n=encounterNode(run);run.exp+=balance.expPerStop;run.formation={...run.formation,...clonePos(positions)};
  if(current.done==='Victory'){
   const draft=dropsEquipment(run,n)?equipmentChoices(run,n):null;
   if(n.kind==='battle')run.patrolWins++;
-  run.gold+=rewardGold(run,n);
+  const earnedInterest=interest(run);run.gold+=rewardGold(run,n)+earnedInterest;
   if(current.bookieTier){
    const payouts=[[2,4,7],[3,6,10],[4,8,14]][current.bookieTier-1];
    run.streak=Math.min(3,run.streak+1);run.chest=payouts[run.streak-1];
@@ -178,13 +178,19 @@ function finishBattle(){
   }else{
    const passed=choicesAt(run).filter(v=>v.lane!==n.lane&&v.enemy).map(v=>v.enemy);
    for(const id of passed)run.masks=[...run.masks.filter(v=>v!==id),id].slice(-2);
-   nextFloor(run,true);el('result').textContent='Victory · +'+rewardGold(run,n)+' gold';el('runback').textContent='Open recruit shop';
+   nextFloor(run,true);el('result').textContent='Victory · +'+rewardGold(run,n)+' gold · Interest · +'+earnedInterest+' gold';el('runback').textContent='Open recruit shop';
   }
   if(draft){
    run.draft={choices:draft,after:run.phase};run.phase='armory';
    el('runback').textContent='Open equipment chest';
   }
- }else{run.phase='loss';run.chest=0;run.streak=0;el('runback').textContent='View expedition'}
+ }else{
+  const damage=defeatDamage(run,n,current.enemies);
+  run.hp=Math.max(0,run.hp-damage);run.chest=0;run.streak=0;
+  if(run.hp)nextFloor(run,false);else run.phase='loss';
+  el('result').textContent='Defeat · −'+damage+' HP · '+run.hp+' HP';
+  el('runback').textContent='View expedition';
+ }
  persist();el('runback').hidden=false;el('reset').disabled=true;
 }
 function restoreTrial(){mode='trial';el('boss').parentElement.hidden=false;el('star').parentElement.hidden=false;el('crew-title').textContent='The casting crew';el('runback').hidden=true;el('reset').disabled=false;el('boss').value='iron-ram';positions=clonePos(basePositions);resetTrial()}
@@ -195,8 +201,9 @@ function planningUI(box){
  const head=document.createElement('div');head.className='plan-heading';panel.append(head);
  nodeText(head,'strong','Recruitment focus');
  nodeText(head,'span','Fielded · '+fieldKeys(run).length+'/'+slotLimit(run));
- const nextSlot=Array.from({length:preBossFloors-run.depth},(_,i)=>run.depth+i+1).find(d=>slotLimit({...run,depth:d})>slotLimit(run));
- if(nextSlot)nodeText(head,'span','Next slot · Stop '+(nextSlot+1)+'/13');
+ const threshold=nextLevel(run);
+ nodeText(head,'span','EXP · '+run.exp+(threshold?' / '+threshold:''));
+ if(threshold)domButton(head,'Buy EXP · 4 gold',()=>{if(purchaseExp(run)){persist();drawMap()}}).disabled=run.gold<balance.expPrice;
  const inputs=document.createElement('div');inputs.className='plan-inputs';panel.append(inputs);
  target.forEach((t,index)=>{
   const label=document.createElement('label');nodeText(label,'small',index?'Second focus':'First focus');
@@ -237,7 +244,7 @@ function forgeUI(box){
 }
 function completeStop(){
  if(!['market','event','forge'].includes(run.phase))return;
- nextFloor(run,false);persist();drawMap();
+ run.exp+=balance.expPerStop;nextFloor(run,false);persist();drawMap();
 }
 function enterNode(n){
  if(run.phase!=='route'||!choicesAt(run).some(v=>v.lane===n.lane&&v.floor===n.floor))return;
