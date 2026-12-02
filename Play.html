@@ -1,9 +1,36 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Second Move · Greyharbor</title><link rel="stylesheet" href="game.css">
-<header><div class="mast"><span class="seal" aria-hidden="true">✦</span><strong>The Second Move</strong></div><nav><button id="maptab" aria-selected="false">Expedition</button><button id="trialtab" aria-selected="true">Battle trial</button><button id="codextab" aria-selected="false">Character guide</button></nav></header>
-<main id="trial"><div class="over"><div><p class="kicker">GREYHARBOR &nbsp;/&nbsp; COMBAT TRIAL</p><h1 id="encounter-name">Greyharbor Quay</h1></div><label class="bosslabel">Opponent<select id="boss"><option value="iron-ram">Iron Ram</option><option value="glass-moth">Glass Moth</option></select></label></div>
-<div class="layout"><section class="theatre" aria-label="Battlefield"><div class="rulebar"><span id="phase">Formation</span><span id="time">00:00</span></div><div id="board"><div class="board-grid" id="grid"></div><div id="vfx"></div></div><div class="controls"><button id="fight" class="primary">Start battle</button><button id="speed">Speed ×1</button><button id="reset" class="quiet">Reset fight</button><button id="runback" hidden>Expedition map</button><span id="result" role="status"></span></div></section>
-<aside><p class="kicker">YOUR FORMATION</p><h2 id="crew-title">The casting crew</h2><p id="hint">Select an ally, then a highlighted tile to move or swap. Toll echoes the first cast from the ally directly to his right.</p><div id="party"></div><div id="bonuses" class="bonuses"></div><label class="star"><input id="star" type="checkbox"> Test Mara at two stars</label><div class="totals"><span><b id="brood">0</b> hatchlings</span><span><b id="cover">0</b> cover shots</span></div></aside></div>
-<section class="journal"><div><p class="kicker">BATTLE RECORD</p><h2>Cast &amp; effect log</h2></div><ol id="feed" aria-live="off"><li>Position your crew and start the fight.</li></ol></section></main>
-<main id="expedition" hidden><div class="over"><div><p class="kicker" id="run-status">ACT I</p><h1>The harbor crossing</h1></div></div><section id="run-content"></section></main><main id="guide" hidden><div class="over"><div><p class="kicker">THE SECOND MOVE &nbsp;/&nbsp; FIELD GUIDE</p><h1>Characters</h1></div><label class="bosslabel">Faction<select id="filter"><option>All factions</option></select></label></div><div class="catalog" id="catalog"></div></main>
-<dialog id="info"><form method="dialog"><button aria-label="Close">×</button></form><div id="detail"></div></dialog>
-<script src="roster.js"></script><script src="vendor/phaser.min.js"></script><script src="battle.js"></script><script src="game.js"></script><script src="expedition.js"></script></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#161f25"><title>The Second Move · Greyharbor</title><link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="phone-landscape.css" media="(orientation: landscape) and (max-height: 560px) and (max-width: 1100px)"></head><body data-view="trial">
+<header class="helm"><div class="place"><span class="compass" aria-hidden="true">✥</span><div><small id="chapter">Act I · Battle trial</small><h1 id="encounter-name">Greyharbor Quay</h1></div></div><div class="pennant"><b id="phase">Formation</b><time id="time">00:00</time></div><nav><button id="bag-open" title="Equipment bag" aria-label="Equipment bag" hidden><span class="bag-symbol" aria-hidden="true"></span><span id="bag-count" aria-hidden="true">0</span></button><button id="chart-hotkey" title="Expedition map" aria-label="Open expedition map">⚓ <span>Expedition</span></button><button id="journal" title="Battle record" aria-label="Battle record">☷</button><button id="menu" title="Game menu (Esc)" aria-label="Game menu">☰</button></nav></header>
+<main id="trial"><div class="battle-hud"><div id="bonuses"></div><button id="threat" title="Inspect enemy squad"><img id="foe-img" alt=""><span><small>Enemies remaining</small><b id="foe-label"></b><i><em id="foe-life"></em></i></span></button></div>
+<aside id="coach" hidden aria-live="polite">
+<button id="coach-portrait" class="portrait-button" aria-label="Brindle"><img src="assets/characters/brindle.png" alt=""></button><div><small>Beginner guide</small> · <small>Brindle</small><p id="coach-line"></p></div>
+<button id="coach-action" class="primary" hidden></button></aside>
+<div class="field"><div id="board" aria-label="Formation board"><div id="grid"></div><div id="vfx"></div><div id="hero-targets"></div></div></div>
+<div id="cue" aria-live="polite"></div><section id="outcome" hidden><small id="victory-tag"></small><h2 id="outcome-title"></h2><p id="result" role="status"></p></section>
+<footer class="dock"><section class="crew"><div class="hand-label"><h2 id="crew-title">Your formation</h2><span id="hint">Drag to position. Tap a hero to inspect.</span></div><div id="party"></div><div id="reserves" hidden></div></section><section class="orders"><div class="meters"><span><b id="brood">0</b> hatchlings</span><span><b id="cover">0</b> cover shots</span></div><div class="actions"><button id="recruit-shortcut" hidden>Recruit</button><button id="fight" class="gold-action" disabled>Engage</button><button id="runback" class="gold-action" hidden>Expedition map</button><button id="speed" class="metal">1×</button></div><button id="settings" class="plain">Trial settings</button></section></footer></main>
+<main id="expedition" hidden><div id="run-status"></div><section id="run-content"></section></main>
+<main id="guide" hidden><div class="folio"><article id="folio-detail"></article><section class="roster-side"><div class="folio-head"><h2>Field guide</h2><label><span class="sr">Filter by faction</span><select id="filter"><option>All factions</option></select></label></div><div id="catalog"></div><button id="guideback" class="plain">Close field guide</button></section></div></main>
+<dialog id="overlay"><section class="panel"><button id="dismiss" class="close" aria-label="Close">×</button><div id="menu-pane" hidden><small>Greyharbor</small><h2>The Second Move</h2><div class="menu-choices"><button id="resume">Return to game</button><button id="maptab">Expedition map</button><button id="trialtab">Battle trial</button><button id="codextab">Field guide</button><button id="open-settings">Settings</button><p id="sync-status" role="status" hidden>Your training record is saved on this device. It will sync the next time you sign in online.</p><button id="account-exit">Sign out</button><button id="sound">Sound · Off</button></div></div>
+<div id="record-pane" hidden><small>Encounter history</small><h2>Battle record</h2><ol id="feed"></ol></div><div id="setup-pane" hidden><h2>Settings</h2><label for="language"><span>Language / 语言</span><select id="language"><option lang="en" value="en">English</option><option lang="zh-CN" value="zh-CN">简体中文</option></select></label><div id="trial-options" class="settings-controls"><h3>Trial settings</h3><label>Opponent<select id="boss"><option value="iron-ram">Iron Ram</option><option value="glass-moth">Glass Moth</option></select></label><label>Two-star Mara<input id="star" type="checkbox"></label><button id="reset" class="metal">Reset fight</button></div></div><div id="inspect-pane" hidden></div></section></dialog>
+<dialog id="entry" aria-labelledby="entry-title"><section class="panel harbor-pass">
+<div class="pass-heading"><img src="assets/characters/brindle.png" alt=""><div><small>Greyharbor Quay</small><h2 id="entry-title">The Second Move</h2></div></div>
+<label class="pass-language"><span>Language / 语言</span><select id="entry-language"><option value="en">English</option><option value="zh-CN">简体中文</option></select></label>
+<form id="entry-form"><label><span>Email</span><input id="account-email" type="email" autocomplete="username" required></label>
+<label><span>Password</span><input id="account-password" type="password" autocomplete="current-password" required></label>
+<button type="submit" class="primary" id="account-submit">Sign in</button>
+<button type="button" id="account-toggle" class="plain">Create account</button></form>
+<button id="guest-enter">Play as guest</button><p id="entry-status" role="status"></p>
+</section></dialog>
+<script src="roster.js"></script>
+<script src="vendor/phaser.min.js"></script>
+<script src="battle.js"></script>
+<script src="heroes.js"></script>
+<script src="game.js"></script>
+<script src="campaign.js"></script>
+<script src="equipment.js"></script>
+<script src="expedition.js"></script>
+<script src="equipment-ui.js"></script>
+<script src="interface.js"></script>
+<script src="language.js"></script>
+<script src="onboarding.js"></script>
+</body></html>

@@ -1,0 +1,124 @@
+/* Short, wide viewports: keep the board and both piece trays on screen together. */
+:root {
+ --edge-left: max(6px, env(safe-area-inset-left));
+ --edge-right: max(6px, env(safe-area-inset-right));
+ --edge-top: env(safe-area-inset-top, 0px);
+ --edge-bottom: env(safe-area-inset-bottom, 0px);
+ --helm-height: calc(44px + var(--edge-top));
+ --tray-width: clamp(174px, 26vw, 230px);
+}
+.helm {
+ height: var(--helm-height);
+ padding: var(--edge-top) var(--edge-right) 0 var(--edge-left);
+ align-items: center;
+}
+.helm nav { gap: 3px; }
+.helm nav button, .helm nav #chart-hotkey { min-width: 44px; height: 42px; }
+#chart-hotkey span { display: none; }
+.place { min-width: 0; max-width: 43%; }
+.place h1 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 19px; }
+.place > div { min-width: 0; }
+#trial, body[data-lesson] #trial {
+ height: calc(100dvh - var(--helm-height));
+ padding: 0 var(--edge-right) var(--edge-bottom) var(--edge-left);
+ grid-template-columns: minmax(0,1fr) var(--tray-width);
+ grid-template-rows: auto minmax(0,1fr);
+ grid-template-areas: "hud tray" "arena tray";
+ column-gap: 4px;
+}
+.battle-hud {
+ grid-area: hud; position: static; min-width: 0; height: 39px;
+ padding: 0; align-items: center; gap: 4px;
+}
+.battle-hud #bonuses {
+ min-width: 0; max-width: none; flex: 1; flex-wrap: nowrap; overflow-x: auto;
+ overscroll-behavior-x: contain; pointer-events: auto; scrollbar-width: thin;
+}
+#bonuses button { min-height: 33px; white-space: nowrap; flex-shrink: 0; }
+#threat { min-width: auto; min-height: 36px; }
+#foe-img { width: 27px; height: 27px; }
+body[data-lesson] .battle-hud { display: none; }
+body[data-lesson] #trial #coach { grid-area: hud; width: 100%; margin: 0; padding: 3px 5px; gap: 5px; }
+#coach p { font-size: 12px; line-height: 1.2; }
+#coach-action { min-height: 40px; }
+body[data-lesson] .field, .field { grid-area: arena; }
+#board { width: 100%; height: 100%; --camera-min-width: 910; --camera-min-height: 800; }
+.hero-target { min-width: 32px; min-height: 32px; }
+#cue, #outcome { left: calc((100% - var(--tray-width))/2); max-width: calc(95% - var(--tray-width)); }
+#cue { top: 40px; }
+body[data-lesson] .dock, .dock {
+ grid-area: tray; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+ min-width: 0; min-height: 0; padding: 4px; gap: 3px; border: 1px solid var(--line);
+}
+.dock .crew { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.hand-label { display: block; margin-bottom: 2px; }
+.hand-label h2 { font-size: 12px; }
+.hand-label span { display: block; line-height: 1.12; font-size: 10px; }
+.dock #party, .dock #reserves { display: block; overflow: visible; padding: 0; }
+.dock #reserves { margin-top: 2px; }
+.dock .piece-slots, .dock #party:has(>.member) {
+ display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 2px; overflow: visible;
+}
+.dock #party:has(>.member) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.dock .member { width: 100%; height: 42px; }
+.dock .piece-slots .piece-slot, .dock #party .piece-slot, .dock #reserves .piece-slot {
+ min-width: 0; width: 100%; height: clamp(34px,10dvh,44px); padding: 0;
+}
+.dock .piece-slot img, .dock #party .piece-slot img { height: 20px; }
+.dock #party .piece-slot strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 9px; }
+.dock .piece-slot.occupied { position: relative; }
+.dock .piece-slot .piece-stars { position: absolute; right: 0; top: 0; background: #152422d9; font-size: 9px; }
+.orders { flex: none; gap: 2px; }
+.orders .actions { width: 100%; flex-wrap: wrap; gap: 2px; }
+.actions button { flex: auto; min-height: 39px; padding: 3px 6px; font-size: 13px; }
+.orders .plain { min-height: 25px; }
+.orders .meters { justify-self: start; }
+#expedition, #guide {
+ height: calc(100dvh - var(--helm-height));
+ padding: 0 var(--edge-right) var(--edge-bottom) var(--edge-left);
+ overscroll-behavior: contain;
+}
+#expedition:has(.route-scroll) { height: 100dvh; padding: 0; }
+.route-paper { width: calc(100% - var(--tray-width) - var(--edge-right) - var(--edge-left)); margin-left: var(--edge-left); }
+#expedition:has(.route-scroll) #run-status { top: var(--helm-height); left: var(--edge-left); padding: 4px 7px; font-size: 10px; }
+#run-content:has(.route-scroll) .chart-scout {
+ left: auto; right: var(--edge-right); bottom: max(6px,var(--edge-bottom)); transform: none;
+ width: var(--tray-width); max-height: calc(100dvh - var(--helm-height) - 55px - var(--edge-bottom));
+ overflow-y: auto; display: grid; grid-template-columns: minmax(0,1fr);
+ padding: 8px; gap: 4px;
+}
+.chart-scout .portrait-button { justify-self: start; }
+.chart-scout .portrait-button img { width: 38px; height: 38px; }
+.chart-scout .primary { min-height: 44px; }
+.chart-scout strong { font-size: 17px; }
+#run-content:has(.route-scroll) .counter-link { top: var(--helm-height); right: var(--edge-right); min-height: 40px; }
+.shopacts { flex-wrap: wrap; }
+.shopacts button, #guideback, .hero-actions button, .panel select { min-height: 40px; }
+.shopcards { gap: 6px; }
+#guide .folio { height: 100%; grid-template: minmax(0,1fr) / minmax(0,1.45fr) minmax(0,1fr); grid-template-areas: "roster detail"; }
+#guide .folio article { min-height: 0; overflow: auto; }
+#guide .roster-side { min-height: 0; padding: 4px; gap: 3px; }
+#guide .roster-side #catalog { overflow: auto; }
+#guide .folio-head h2 { font-size: 19px; }
+#guide .folio-head select { width: min(42%,135px); }
+#guide .roster-matrix { min-width: 300px; }
+dialog, #entry { max-height: calc(100dvh - var(--edge-top) - var(--edge-bottom) - 8px); overflow-y: auto; overscroll-behavior: contain; }
+#overlay { width: min(620px,calc(100vw - var(--edge-left) - var(--edge-right))); }
+#overlay .panel { padding: 14px 18px; }
+.menu-choices { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.menu-choices button { min-height: 40px; }
+#entry { width: min(650px,calc(100vw - var(--edge-left) - var(--edge-right))); }
+.harbor-pass {
+ display: grid; grid-template: "title form" auto "lang form" auto "guest form" auto "status status" auto / minmax(0,.85fr) minmax(0,1.15fr);
+ align-items: center; gap: 4px 16px; padding: 12px;
+}
+.harbor-pass .pass-heading { grid-area: title; gap: 4px; margin: 0; }
+.pass-heading img { width: 45px; height: 54px; }
+.harbor-pass .pass-heading h2 { font-size: 23px; }
+.harbor-pass .pass-language { grid-area: lang; margin: 2px 0; }
+#entry-form { grid-area: form; border: 0; padding: 3px 0 3px 12px; border-left: 1px solid var(--line); }
+#entry-form label { margin: 4px 0; }
+#entry-form input { width: 63%; font-size: 16px; min-height: 40px; }
+#entry-form button, #guest-enter { min-height: 40px; }
+#guest-enter { grid-area: guest; margin: 0; }
+#entry-status { grid-area: status; }
