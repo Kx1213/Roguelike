@@ -94,8 +94,20 @@ function inspectHero(id, {unit, key, offer} = {}) {
 
 // One pointer gesture handles mouse, pen and touch across the board and both trays.
 let pieceDrag, dropMarker;
+function previewReach(dest) {
+ const unit=current.units.find(u=>u.key===pieceDrag?.key);
+ const id=run?.pieces[pieceDrag?.key]?.hero;
+ const reach=unit?.range??characters[id]?.stats[9];
+ for(const [i,tile] of tiles.entries()){
+  const target={x:i%boardCols,y:Math.floor(i/boardCols)};
+  const gap=dest&&Number.isInteger(dest.x)?distance(dest,target):Infinity;
+  if(gap>0&&gap<=reach)tile.dataset.reach=reach===1?'melee':'ranged';
+  else delete tile.dataset.reach;
+ }
+}
 function clearPieceDrag() {
  if (!pieceDrag) return;
+ if(grid.dataset.dragging)previewReach(null);
  delete grid.dataset.dragging;
  pieceDrag.ghost?.remove();
  pieceDrag.source.classList.remove('drag-origin');
@@ -136,8 +148,9 @@ document.addEventListener('pointermove',e=>{
   if(document.body.dataset.view==='trial')grid.dataset.dragging='true';
  }
  d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px';
- const marker=dropDestination(e.clientX,e.clientY)?.marker;
+ const dest=dropDestination(e.clientX,e.clientY),marker=dest?.marker;
  if (marker!==dropMarker) {
+  if(grid.dataset.dragging)previewReach(dest);
   dropMarker?.classList.remove('drop-target');marker?.classList.add('drop-target');dropMarker=marker;
  }
 });

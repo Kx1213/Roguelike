@@ -27,6 +27,8 @@ h1,h2,h3,p{margin:0}h1,h2,h3,strong{font-family:Georgia,"Times New Roman",serif}
 #grid[data-dragging] .tile[data-deployable] {
   border-color: #a9e1c2c9; background: #538d703d;
 }
+#grid[data-dragging] .tile[data-reach="melee"] { background:repeating-linear-gradient(135deg,#da784967 0 5px,#b36d4b42 5px 8px); box-shadow:inset 0 0 0 1px #ffd199b0; }
+#grid[data-dragging] .tile[data-reach="ranged"] { background:#4f9dd65e; box-shadow:inset 0 0 0 1px #9ed8f8bf; }
 #grid[data-dragging] .tile.drop-target {
   background: #f1c16b68; outline: 2px solid #ffe1a4; outline-offset: -2px;
 }
