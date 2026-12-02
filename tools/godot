@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+binary="${GODOT_PATH:-$(dirname "$0")/../../../../Godot.app/Contents/MacOS/Godot}"
+exec "$binary" "$@"
