@@ -289,3 +289,15 @@ button.route-node:active:enabled {transform:translate(-50%,-50%);}
  .press-held,:is(button,a[href],select,input,summary):active{scale:1;}
  .press-echo{display:none;}
 }
+
+/* The chart and encounter panels float over the mounted battlefield. */
+body[data-view="expedition"]:has(#trial:not([hidden])) #expedition {
+ position:fixed; inset:clamp(48px,9vh,85px) 3vw max(12px,3vh); z-index:4; height:auto;
+ border:1px solid #b89f67; border-radius:6px; background:#142426f5; box-shadow:0 12px 42px #061214bf;
+}
+body[data-view="expedition"]:has(#trial:not([hidden])):has(.route-scroll) #expedition {background:transparent}
+body[data-view="expedition"]:has(.map-reward) .chart-scout,body:has(.map-reward) .counter-link {visibility:hidden}
+.map-reward {position:absolute;z-index:4;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(740px,95%);max-height:95%;overflow:auto;padding:15px;background:#1a3030fc;border:1px solid var(--brass)}
+#shop-window{width:min(760px,94vw)}
+body:has(#shop-window[open]) .shopcards .card{font-size:14px}
+#shop-hotkey{font-size:20px}

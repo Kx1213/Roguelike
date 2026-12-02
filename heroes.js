@@ -82,7 +82,7 @@ function inspectHero(id, {unit, key, offer} = {}) {
  toggle.setAttribute('aria-controls',details.id); toggle.setAttribute('aria-expanded','false');
  if (offer != null) {
   const buy = domButton(actions,'Recruit · '+spec.cost+' gold',()=>{closePanel();buyRecruit(offer)},'primary');
-  buy.disabled=run.gold<spec.cost||!canBuyPiece(run,id);
+  buy.disabled=run.gold<spec.cost||(el('shop-window').open&&inLiveCombat()?!run.bench.includes(null):!canBuyPiece(run,id));
  } else if (piece && document.body.dataset.view==='expedition' && run.phase==='recruit') {
   const refund=spec.cost*3**(piece.stars-1);
   domButton(actions,'Sell · '+refund+' gold',()=>{

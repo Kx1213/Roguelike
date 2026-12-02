@@ -22,7 +22,7 @@ function loadRun(){
    r.chartVersion=2;r.legacyChart={act:r.act,floor:r.trail.length-1};
    try{localStorage.setItem(runKey,JSON.stringify(r))}catch{}
   }
-  restoreEquipment(r);restoreProgression(r);restoreCommand(r);return r;
+  restoreEquipment(r);restoreProgression(r);restoreCommand(r);if(r.pendingMerges)settlePurchases(r);return r;
  }catch{}return null;
 }
 run=loadRun();
@@ -34,6 +34,7 @@ function domButton(box,label,fn,kind=''){const b=document.createElement('button'
 function nodeText(box,tag,value,cls=''){const n=document.createElement(tag);n.className=cls;n.textContent=value;box.append(n);return n}
 function goldCaption(){return run.gold+' gold'}
 function buyRecruit(i){
+ if(el('shop-window').open){windowPurchase(i);return}
  const key=purchasePiece(run,i);if(!key)return;
  const piece=run.pieces[key];
  if(tutorialActive){beginPracticePatrol();return}
@@ -72,7 +73,7 @@ function recruitShop(box){
   b.title=u.active+' — '+u.skill;
  });
  const actions=document.createElement('div');actions.className='shopacts';box.append(actions);
- const rerollBudget=hasCrew(run)?2:3;
+ const rerollBudget=balance.reroll;
  const free=run.freeRerolls>0;
  domButton(actions,free?'Use free reroll':'Reroll · 2 g',()=>{if(!free&&run.gold<rerollBudget)return;if(free)run.freeRerolls--;else run.gold-=2;run.offers=recruitOffers(run,!hasCrew(run));persist();drawMap()}).disabled=!free&&run.gold<rerollBudget;
  domButton(actions,run.returnTo==='formation'?'Return to formation':'Continue to chart',()=>{
@@ -109,7 +110,7 @@ function itemShop(box){
 function eventStop(box){
  nodeText(box,'h2',run.act?'The winding room':'The night watch');nodeText(box,'p',run.act?'The clockkeeper needs a hand winding the great spring. Take the shift pay or a fresh set of recruitment papers.':'The watchman offers pay for unloading a late ferry, or a fresh set of recruitment papers.');
  domButton(box,run.act?'Wind the great spring · +3 gold':'Unload the ferry · +3 gold',()=>{if(run.phase!=='event')return;run.gold+=3;completeStop()},'primary');
- domButton(box,'Take the papers · free recruit refresh',()=>{if(run.phase!=='event')return;run.exp+=balance.expPerStop;run.freeRerolls=(run.freeRerolls||0)+1;nextFloor(run,true);persist();drawMap()});
+ domButton(box,'Take the papers · free recruit refresh',()=>{if(run.phase!=='event')return;run.exp+=balance.expPerStop;run.freeRerolls=(run.freeRerolls||0)+1;nextFloor(run,false);persist();drawMap()});
 }
 function drawMap(){
  showView('expedition');document.body.dataset.act=String(run?.act||0);const box=el('run-content');box.replaceChildren();
@@ -118,7 +119,9 @@ function drawMap(){
  el('run-status').textContent=run?[acts[run.act].label,'Stop '+(run.depth+1)+'/13',goldCaption(),run.hp+' HP','EXP · '+run.exp,'Interest · +'+interest(run)+' gold'].join(' · '):'Act I · Greyharbor';
  if(!run){chartScene(null);return}
  if(run.phase==='recruit')recruitShop(box);
- else if(run.phase==='armory')equipmentChestUI(box);
+ else if(run.phase==='armory'){
+  chartScene(run);const reward=nodeText(box,'section','','map-reward');equipmentChestUI(reward);
+ }
  else if(run.phase==='market')itemShop(box);
  else if(run.phase==='event')eventStop(box);
  else if(run.phase==='forge')forgeUI(box);
@@ -172,6 +175,7 @@ function beginRunBattle(){
 function finishBattle(){
  if(mode!=='run'||!['battle','boss'].includes(run.phase))return;
  if(tutorialActive){run.phase='debrief';persist();return}
+ if(el('shop-window').open)el('shop-window').close();settlePurchases(run);
  const n=encounterNode(run);run.exp+=balance.expPerStop;run.formation={...run.formation,...clonePos(positions)};
  if(current.done==='Victory'){
   const draft=dropsEquipment(run,n)?equipmentChoices(run,n):null;
@@ -189,7 +193,7 @@ function finishBattle(){
   }else{
    const passed=choicesAt(run).filter(v=>v.lane!==n.lane&&v.enemy).map(v=>v.enemy);
    for(const id of passed)run.masks=[...run.masks.filter(v=>v!==id),id].slice(-2);
-   nextFloor(run,true);el('result').textContent='Victory · +'+rewardGold(run,n)+' gold · Interest · +'+earnedInterest+' gold';el('runback').textContent='Open recruit shop';
+   nextFloor(run,false);el('result').textContent='Victory · +'+rewardGold(run,n)+' gold · Interest · +'+earnedInterest+' gold';el('runback').textContent='Continue';
   }
   if(draft){
    run.draft={choices:draft,after:run.phase};run.phase='armory';
@@ -203,7 +207,7 @@ function finishBattle(){
   el('runback').textContent='View expedition';
  }
  rewardCommand(run,current.done==='Victory');updateCommandRecord(run,n,current.done==='Victory',['loss','win'].includes(run.phase));
- persist();el('runback').hidden=false;el('reset').disabled=true;
+ persist();el('runback').textContent='Continue';el('runback').hidden=false;el('reset').disabled=true;
 }
 function restoreTrial(){mode='trial';el('boss').parentElement.hidden=false;el('star').parentElement.hidden=false;el('crew-title').textContent='The casting crew';el('runback').hidden=true;el('reset').disabled=false;el('boss').value='iron-ram';positions=clonePos(basePositions);resetTrial()}
 el('runback').onclick=drawMap;

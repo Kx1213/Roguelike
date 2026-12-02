@@ -160,7 +160,7 @@ function createScene(){
  }).catch(e=>{el('outcome').hidden=false;el('outcome-title').textContent='Artwork unavailable';el('result').textContent=e.message});
 }
 function updateScene(_,ms){
- if(!ready||el('trial').hidden||el('overlay').open||(!current.on&&!current.done)||(current.done&&tailTime>=1.25))return;
+ if(!ready||el('trial').hidden||(el('overlay').open&&!el('shop-window').open)||(!current.on&&!current.done)||(current.done&&tailTime>=1.25))return;
  if(current.on&&!current.done){
   let frame=Math.min(ms,120);
   // Split a frame that spans the 20-second boundary in wall-clock time.
@@ -274,7 +274,7 @@ el('reset').onclick=()=>mode==='run'?beginRunBattle():resetTrial();el('boss').on
 function showView(name){
  clearPieceDrag();
  document.body.dataset.view=name;el('chapter').textContent=name==='guide'?'Crew archive':name==='expedition'||mode==='run'?'Expedition · '+acts[run?.act||0].label:'Battle trial · Act I';if(name!=='trial')el('encounter-name').textContent=name==='guide'?'Greyharbor Field Guide':acts[run?.act||0].name;
- el('trial').hidden=name!=='trial';el('guide').hidden=name!=='guide';if(el('expedition'))el('expedition').hidden=name!=='expedition';
+ const behindMap=name==='expedition'&&run&&!tutorialActive;el('trial').hidden=name!=='trial'&&!behindMap;el('trial').inert=name!=='trial';el('guide').hidden=name!=='guide';if(el('expedition'))el('expedition').hidden=name!=='expedition';
  for(const id of ['trial','codex','map']){let b=el(id+'tab');if(b)b.setAttribute('aria-selected',String((name==='trial'&&id==='trial')||(name==='guide'&&id==='codex')||(name==='expedition'&&id==='map')))}
 }
 el('trialtab').onclick=()=>{if(mode==='run'&&(!current.on||current.done)){mode='trial';positions=clonePos(basePositions);el('boss').value='iron-ram';resetTrial()}showView('trial')};

@@ -220,7 +220,7 @@ function chartScene(r,preview,scrollPosition){
  else if(canEnter)domButton(scout,'Take passage',()=>enterNode(pick),'primary');
  else if(currentStop&&pick===currentStop)domButton(scout,'Enter formation',beginRunBattle,'primary');
  else domButton(scout,'Back to my route',()=>chartScene(r),'primary');
- if(r)domButton(box,'Casting counter · '+goldCaption(),()=>openRecruit(r.phase),'plain counter-link');
+ if(r&&r.phase!=='armory')domButton(box,'Casting counter · '+goldCaption(),()=>openRecruit(r.phase),'plain counter-link');
 }
 window.addEventListener('resize',()=>{
  if(document.body.dataset.view!=='expedition')return;

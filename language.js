@@ -4,6 +4,7 @@
  "Your crew enters the Last Exchange. Name a legendary recruit at the counter.":"船员将进入终末交易所。可在招募处指定一名传说角色。",
  "Enter the Last Exchange":"进入终末交易所","Legendary contract":"传说契约","Choose a recruit":"选择招募目标","One guaranteed copy on each new shelf.":"每次刷新至少出现一名指定英雄。",
  "Start with 7 gold. Lead your crew through three acts.":"以 7 金币起航，带领队伍挑战三幕远征。","Boss goal · Three-star carry with equipment and cards.":"首领目标 · 用装备和强化卡培养三星核心。",
+ "Continue":"继续","New hires wait on the bench. Star upgrades resolve after battle.":"新招募的英雄进入备战席；本场战斗结束后会自动升星。",
  "The Purser":"司库","The Warden":"守望者","The Cartographer":"制图师","Snowball":"滚雪球","Comeback":"后期翻盘","Adaptive":"灵活变阵",
  "Stake the purse":"押注战利品","Winning streak":"连胜分红","Hold the line":"坚守阵线","Deep reserves":"厚积薄发","Turn the flank":"侧翼调动","Survey the field":"勘测地形",
  "Stake 2 gold before battle. A win returns 5 gold.":"战前押下 2 金币，胜利返还 5 金币。","Consecutive victories grant up to 3 extra gold per battle.":"连胜每场额外获得最多 3 金币。",

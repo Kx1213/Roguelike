@@ -81,7 +81,7 @@ function embarkMenu(seed){
  domButton(box,'Back',drawMap);
 }
 function adventureHUD(){
- const hud=el('adventure-hud');if(!hud)return;
+ const hud=el('adventure-hud');if(!hud)return;el('shop-hotkey').hidden=!shopAllowed();
  hud.replaceChildren();hud.hidden=!run||tutorialActive||document.body.dataset.view==='guide'||(document.body.dataset.view==='trial'&&mode!=='run');
  if(hud.hidden)return;
  const cap=slotLimit(run),next=nextLevel(run);

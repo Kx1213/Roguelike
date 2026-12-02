@@ -112,13 +112,22 @@ function locationOf(r,key){
 function pieceLabel(r,key){
  const piece=r.pieces[key];return characters[piece.hero].name+' '+starsLabel(piece.stars);
 }
-function purchasePiece(r,index){
+function purchasePiece(r,index,{shop=false,live=false}={}){
  const hero=r.offers[index],spec=characters[hero];
- if(r.phase!=='recruit'||!spec||r.gold<spec.cost||!canBuyPiece(r,hero))return null;
+ if((!shop&&r.phase!=='recruit')||!spec||r.gold<spec.cost||(live?!r.bench.includes(null):!canBuyPiece(r,hero)))return null;
  r.gold-=spec.cost;r.offers[index]=null;
  let key=mintPiece(r,hero),space=r.bench.indexOf(null);
  if(space>=0)r.bench[space]=key;
- for(let level=1;;level++){
+ if(live){(r.pendingMerges??=[]).push(key);return key}
+ return promoteCopies(r,key);
+}
+function settlePurchases(r){
+ for(const key of r.pendingMerges||[])if(r.pieces[key])promoteCopies(r,key);
+ delete r.pendingMerges;
+}
+function promoteCopies(r,key){
+ const hero=r.pieces[key].hero;
+ for(let level=r.pieces[key].stars;;level++){
   // Slot order breaks ties. An unplaced purchase at a full bench always comes last.
   const order=new Set([...fieldKeys(r),...r.bench.filter(Boolean),key]);
   const matches=[...order].filter(k=>r.pieces[k].hero===hero&&r.pieces[k].stars===level);

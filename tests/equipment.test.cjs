@@ -123,3 +123,12 @@ test('duplicate passives fire once and a ferryman reserve arrives with its own g
   assert.equal(arrived.equipment[0],'lens');
   assert.equal(arrived.mana,expeditionUnit(r,spare,[4,5]).openingMana);
 });
+
+test('live purchases reserve a bench place and wait for a safe promotion',()=>{
+ const r=newExpedition(),first=mintPiece(r,'rook'),other=mintPiece(r,'rook');
+ r.field[0]=first;r.bench[0]=other;r.phase='battle';r.offers=['rook'];
+ const copy=purchasePiece(r,0,{shop:true,live:true});
+ assert.ok(r.bench.includes(copy));assert.equal(r.pieces[first].stars,1);
+ context.settlePurchases(r);assert.equal(r.pieces[first].stars,2);
+ assert.ok(!r.pieces[copy]);context.settlePurchases(r);assert.equal(r.pieces[first].stars,2);
+});
