@@ -1,4 +1,6 @@
 #!/bin/sh
 set -eu
-binary="${GODOT_PATH:-$(dirname "$0")/../../../../Godot.app/Contents/MacOS/Godot}"
+root=$(cd "$(dirname "$0")" && pwd)
+binary="${GODOT_PATH:-$root/../../../../Godot.app/Contents/MacOS/Godot}"
+if [ ! -x "$binary" ] && [ -z "${GODOT_PATH:-}" ]; then binary=$(command -v godot); fi
 exec "$binary" "$@"

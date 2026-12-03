@@ -3,18 +3,18 @@
 | ID | Acceptance | State |
 |---|---|---|
 | M0 | Permanent instructions, full design/backlog, recoverable checkpoints; verify equipment, grid, prior campaign/mobile reports | Verified locally |
-| M1 | Actual per-unit attack-range preview from prospective deployment tile, melee/ranged differentiation, cleanup | Pending |
-| M2 | Existing repository, Pages diagnosis, safe Actions publish, correct asset paths, hosted gameplay test and URL | Pending |
-| M3 | Verify Godot CLI including headless/export, GitHub CLI, Godot MCP, REA and Playwright; preserve config, note restarts | In discovery |
-| M4 | Select world/commander before expedition, modular packs, retain Original World and saves | Pending |
-| M5 | Battlefield-centered map/other encounters, always-available shop, safe live recruitment/deferred merges, Continue | Pending |
-| M6 | Interest before reward, commander HP and explained defeat damage, 2 EXP per stop, buy EXP, capacity and HUD | Pending |
-| M7 | Three acts, distinctive multi-enemy bosses, unlocks/carryover, complete campaign only at third victory | Pending |
-| M8 | Three active/passive commanders, unlock milestones, per-profile persistence, feedback and distinct strategies | Pending |
-| M9 | Validated Animal Kingdom 25 cost/pair roster, distinct skills and 2/4/6 traits, enemies, themed items and cards | Pending |
-| M10 | Automatic 1× → 2× at 20 s, movement pacing, centralized configuration, economy/combat and commander policy simulations | Pending |
-| M11 | Art direction, representative growth stages, anatomical locomotion, basic/skill animation/VFX, real playback | Pending |
-| M12 | Batch remaining original/licensed portraits, sprites, 3 stages × 25, six animation types, environments, enemies, icons, card/gear art, sound/VFX and provenance | Pending |
+| M1 | Actual per-unit attack-range preview from prospective deployment tile, melee/ranged differentiation, cleanup | Verified a672399 |
+| M2 | Existing repository, Pages diagnosis, safe Actions publish, correct asset paths, hosted gameplay test and URL | Hosting repaired. Closed per owner |
+| M3 | Verify Godot CLI including headless/export, GitHub CLI, Godot MCP, REA and Playwright; preserve config, note restarts | Godot headless pack export and execution verified. REA global registration blocked on backup |
+| M4 | Select world/commander before expedition, modular packs, retain Original World and saves | Original and animal integration recovery underway |
+| M5 | Battlefield-centered map/other encounters, always-available shop, safe live recruitment/deferred merges, Continue | Implemented da9427e; final regression pending |
+| M6 | Interest before reward, commander HP and explained defeat damage, 2 EXP per stop, buy EXP, capacity and HUD | Implemented 2faf2cf; policy simulations open |
+| M7 | Three acts, distinctive multi-enemy bosses, unlocks/carryover, complete campaign only at third victory | Three acts implemented 915c5dc; progression tuning open |
+| M8 | Three active/passive commanders, unlock milestones, per-profile persistence, feedback and distinct strategies | Commander unlocks/skills implemented b7adbda; comparisons open |
+| M9 | Validated Animal Kingdom 25 cost/pair roster, distinct skills and 2/4/6 traits, enemies, themed items and cards | Definitions verified 16be8aa; asset/combat integration underway |
+| M10 | Automatic 1× → 2× at 20 s, movement pacing, centralized configuration, economy/combat and commander policy simulations | Automatic overtime verified; economy simulations pending |
+| M11 | Art direction, representative growth stages, anatomical locomotion, basic/skill animation/VFX, real playback | Three-species pilot passed landscape Chromium in cloud. Import to Mac pending |
+| M12 | Batch remaining original/licensed portraits, sprites, 3 stages × 25, six animation types, environments, enemies, icons, card/gear art, sound/VFX and provenance | Illustrations generated. Integration and motion verification pending |
 | M13 | World-themed shared UI, guide matrix, all EN/ZH content and landscape parity | Pending |
 | M14 | Final balance, performance, regression, browser interactions, deployment/asset/network verification | Pending |
 
@@ -35,3 +35,6 @@ M8 selection, personal record, cooldowns, three active/passive kits and native-w
 M5 interaction pass: persistent Shop control, floating map over the mounted field, Continue after wins and survived losses, equipment draft over the chart, rerolls and EXP from the shop, combat purchases reserve real bench spaces and settle promotions at safe boundaries or reload. Tests exercise deferred promotion. Production main 452b320 uses Pages Actions. Next: live hosted smoke and world content integration. Last development push b7adbda.
 
 M9 definitions in animals.js lock the requested species, costs and role Latin square. Each row has EN/ZH names, distinct active/passive, numeric scale and battlefield reach. Data validates before asset generation. M11 pilot queued for lion, mantis and blue whale at three stages in illustrated paper-cut style. No animations or final animal art checked off yet. Next: hook world pack into combat, verify representative images and playback before volume production.
+
+Mac checkout resumed at 16be8aa. Keep committing and pushing verified game work to development/worlds. Owner closed hosting work; leave Pages and main alone. Cloud-only commits 3eb9889 and 5f32804 did not reach origin (GitHub app returned 403). The three-species pilot passed nine stage/54 motion samples and live combat before volume art generation. The original tutorial passed desktop and landscape-touch Chromium. Local/cloud smoke also covered production on 452b320 before the hosting instruction. Physical Chrome and live Firebase sign-in remain unverified. Current development milestone: recover generated sheets, import world mechanics and staged art into the Mac checkout, then validate seeded full expeditions. Untracked user character-guide PDF is separate.
+Godot verification: tools/check-engine.sh imports a disposable test project, exports a PCK and launches its scene using tools/godot. Mac Godot 4.7.2 printed PACK_LAUNCHED. Sandboxed editor settings and user-cache writes produced warnings. The same headless export check passed in Linux; this is an engine smoke test, not a 3D migration or a standalone platform executable export.
