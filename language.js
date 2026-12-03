@@ -491,6 +491,7 @@
   "At 2/4/6, a fallen ferryman calls a reserve for five seconds, then for the whole fight, then two ferrymen can call different reserves.": "上阵 2 名时，一名渡客倒下可召来替补 5 秒。4 名时替补留到战斗结束，6 名时两名渡客可分别召来不同替补。",
   "Win with 2/4/6 bookmakers to grow a gold pot. Bank it between fights or risk it for a larger payout on the next win.": "上阵 2／4／6 名押庄人获胜，可按档位累积赌金。两战之间可以领取，也可押下赌金，争取连胜后的更高回报。"
 }))strings.set(en,zh);
+ for(const [en,zh] of Object.entries(animalLexicon))strings.set(en,zh);
  const exact=s=>strings.get(s)??s;
  const patterns=[
   [/^Equipment slot (\d+)$/,n=>'装备位 '+n],

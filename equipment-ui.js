@@ -11,8 +11,8 @@ function equipmentChestUI(box){
  }
 }
 function gearCard(parent,id){
- const item=equipmentBook[id];parent.dataset.family=item.family;
- nodeText(parent,'span',item.mark,'gear-mark').setAttribute('aria-hidden','true');
+ const item=worldItem(equipmentBook,id,run?.world);parent.dataset.family=item.family;
+ if(run?.world==='animal')parent.append(relicImage(id));else nodeText(parent,'span',item.mark,'gear-mark').setAttribute('aria-hidden','true');
  const copy=nodeText(parent,'span','','gear-copy');
  nodeText(copy,'small',item.family);nodeText(copy,'strong',item.name);nodeText(copy,'span',item.text);
 }
@@ -35,7 +35,7 @@ function heroEquipmentUI(parent,key,items=emptyEquipment()){
  nodeText(group,'h3','Equipment');
  const slots=nodeText(group,'div','','gear-slots'),editable=key&&canManageEquipment();
  items.forEach((id,i)=>{
-  const item=equipmentBook[id],slotName='Equipment slot '+(i+1);
+  const item=worldItem(equipmentBook,id,run?.world),slotName='Equipment slot '+(i+1);
   const slot=editable?domButton(slots,'',()=>showEquipmentSlot(key,i),'gear-slot'):nodeText(slots,'div','','gear-slot');
   slot.dataset.family=item?.family||'empty';
   nodeText(slot,'span',item?.mark||'+','gear-mark').setAttribute('aria-hidden','true');
@@ -52,7 +52,7 @@ function showEquipmentSlot(key,i){
  const pane=el('inspect-pane');pane.replaceChildren();
  const currentId=run.pieces[key].equipment[i];
  nodeText(pane,'small',pieceLabel(run,key)+' · Equipment slot '+(i+1));
- nodeText(pane,'h2',currentId?equipmentBook[currentId].name:'Empty slot');
+ nodeText(pane,'h2',currentId?worldItem(equipmentBook,currentId,run?.world).name:'Empty slot');
  const apply=(source,remove=false)=>{
   if(!canManageEquipment()||!changeEquipment(run,source,remove?null:key,i))return;
   persist();
@@ -61,7 +61,7 @@ function showEquipmentSlot(key,i){
   inspectBearer(key);
  };
  if(currentId){
-  nodeText(pane,'p',equipmentBook[currentId].text);
+  nodeText(pane,'p',worldItem(equipmentBook,currentId,run?.world).text);
   domButton(pane,'Return to bag',()=>apply({from:key,slot:i,id:currentId},true));
  }
  const bag=nodeText(pane,'section','','gear-picker');
@@ -108,7 +108,7 @@ function showEquipmentBag(){
   for(const key of [...fieldKeys(run),...run.bench.filter(Boolean)]){
    const loc=locationOf(run,key);
    const b=domButton(crew,'',()=>inspectBearer(key),'bag-bearer');
-   const img=new Image();img.src=spritePath(run.pieces[key].hero);img.alt='';b.append(img);
+   const img=new Image();img.src=spritePath(run.pieces[key].hero,run.pieces[key].stars);img.alt='';b.append(img);
    nodeText(b,'strong',pieceLabel(run,key));nodeText(b,'small',slotLabel(loc.row,loc.i));
    nodeText(b,'span',run.pieces[key].equipment.filter(Boolean).length+'/3');
   }

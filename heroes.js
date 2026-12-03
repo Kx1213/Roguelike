@@ -37,7 +37,7 @@ function inspectHero(id, {unit, key, offer} = {}) {
  const pane = el('inspect-pane');
  pane.replaceChildren();
  const header = nodeText(pane, 'div', '', 'hero-heading');
- const portrait = new Image(); portrait.src = spritePath(id); portrait.alt = ''; header.append(portrait);
+ const portrait = new Image(); portrait.src = spritePath(id,stats.stars); portrait.alt = ''; header.append(portrait);
  const identity = nodeText(header, 'div', '');
  nodeText(identity, 'h2', stats.name);
  if (stats.stars) nodeText(identity, 'small', starsLabel(stats.stars));
@@ -143,7 +143,7 @@ document.addEventListener('pointermove',e=>{
   if (Math.hypot(e.clientX-d.startX,e.clientY-d.startY)<6) return;
   const id=document.body.dataset.view==='expedition'||mode==='run'?run.pieces[d.key]?.hero:d.key;
   if (!id) {clearPieceDrag();return}
-  d.ghost=new Image();d.ghost.src=spritePath(id);d.ghost.alt='';d.ghost.className='drag-portrait';
+  d.ghost=new Image();d.ghost.src=spritePath(id,run?.pieces[d.key]?.stars);d.ghost.alt='';d.ghost.className='drag-portrait';
   document.body.append(d.ghost);d.source.classList.add('drag-origin');
   if(document.body.dataset.view==='trial')grid.dataset.dragging='true';
  }

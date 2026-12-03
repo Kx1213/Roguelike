@@ -4,7 +4,7 @@ const goods={
  metronome:{name:'Backline Metronome',price:3,icon:'marksman',text:'Allies starting in the back row gain +5% attack speed every 5 seconds. Stacks last for this fight.'},
  bulwark:{name:'Canvas Barricade',price:3,icon:'bastion',text:'Allies starting in the front row gain a shield worth 14% of their maximum health for 8 seconds.'}
 };
-for(const role of traits)goods[role]={name:role+' Crystal',price:3,icon:role.toLowerCase().replaceAll(' ','-'),text:roles.includes(role)?'Give one piece the '+role+' role alongside its own. Counts toward the role bonus.':'Grant an extra faction. The bearer counts toward its faction bonus.'};
+for(const role of [...traits,...animalRoles,...animalFactions])goods[role]={name:role+' Crystal',price:3,icon:role.toLowerCase().replaceAll(' ','-'),text:roles.includes(roleFamily(role))?'Give one piece the '+role+' role alongside its own. Counts toward the role bonus.':'Grant an extra faction. The bearer counts toward its faction bonus.'};
 function persist(){try{localStorage.setItem(runKey,JSON.stringify(run))}catch{}}
 function loadRun(){
  try{
@@ -29,7 +29,7 @@ run=loadRun();
 function startRun(seed,world='original',commander='snowball'){
  const profile=commandProfile();
  if(!worldPacks[world]||!commanders[commander]||!commanderAvailable(commander,profile))return;
- run=newExpedition();Object.assign(run,{world,commander,passive:!!profile['passive-'+commander]});if(Number.isInteger(seed))run.seed=seed;persist();drawMap()}
+ run=newExpedition(world);Object.assign(run,{commander,passive:!!profile['passive-'+commander]});if(Number.isInteger(seed))run.seed=seed;persist();drawMap()}
 function domButton(box,label,fn,kind=''){const b=document.createElement('button');b.type='button';b.textContent=label;b.className=kind;b.onclick=fn;box.append(b);return b}
 function nodeText(box,tag,value,cls=''){const n=document.createElement(tag);n.className=cls;n.textContent=value;box.append(n);return n}
 function goldCaption(){return run.gold+' gold'}
@@ -46,11 +46,11 @@ function buyRecruit(i){
  el('shop-note').textContent=piece.stars>1?'Star upgrade · '+pieceLabel(run,key):pieceLabel(run,key)+' · Holding spots';
 }
 function equipRole(trait,id){
- if(!run.gear.includes(trait)||!traits.includes(trait)||id&&!canEquip(run,trait,id))return;
+ if(!run.gear.includes(trait)||!traitsFor(run).includes(trait)||id&&!canEquip(run,trait,id))return;
  if(id)run.crystals[trait]=id;else delete run.crystals[trait];persist();
 }
 function crystalsUI(box){
- const owned=run.gear.filter(id=>traits.includes(id));
+ const owned=run.gear.filter(id=>traitsFor(run).includes(id));
  if(!owned.length)return;
  const rack=document.createElement('div');rack.className='crystal-rack';box.append(rack);
  for(const role of owned){const label=document.createElement('label');label.textContent=role+' Crystal ';const sel=document.createElement('select');sel.setAttribute('aria-label','Equip '+role+' Crystal');
@@ -85,7 +85,7 @@ function recruitShop(box){
  planningUI(box);
 }
 function marketStock(){
- const ranked=[...plans(run),...mixList(traits,Math.random)];
+ const ranked=[...plans(run),...mixList(traitsFor(run),Math.random)];
  const options=[...new Set(ranked)].filter(t=>!run.gear.includes(t));
  return [run.gear.includes('metronome')?'bulwark':'metronome',...options.slice(0,2)].filter(t=>!run.gear.includes(t));
 }
@@ -95,14 +95,14 @@ function itemShop(box){
  for(const id of run.stock){const item=goods[id],b=domButton(shelf,'',()=>{
    if(run.gold<item.price||run.gear.includes(id))return;run.gold-=item.price;run.gear.push(id);persist();drawMap();
   },'card item-card');const sold=run.gear.includes(id);b.disabled=sold||run.gold<item.price;
-  b.innerHTML='<span class="price">'+item.price+' g</span><img alt="" src="'+assetPath('assets/traits/'+item.icon+'.png')+'"><strong>'+item.name+'</strong><span>'+item.text+'</span><em>'+(sold?'Owned':traits.includes(id)?'Equip to one piece':'Applies to formation')+'</em>';
+  b.innerHTML='<span class="price">'+item.price+' g</span><img alt="" src="'+traitIcon(id,item.icon)+'"><strong>'+item.name+'</strong><span>'+item.text+'</span><em>'+(sold?'Owned':traitsFor(run).includes(id)?'Equip to one piece':'Applies to formation')+'</em>';
  }
  const remaining=Object.keys(powerCards).filter(id=>!run.cards.includes(id));
  if(remaining.length){
   nodeText(box,'h3','Power cards');
   for(const id of remaining){
-   const card=powerCards[id],b=domButton(box,card.name+' · 4 gold',()=>{if(run.phase!=='market'||run.cards.includes(id)||run.gold<4)return;run.gold-=4;run.cards.push(id);persist();drawMap()});
-   b.title=card.effect;b.disabled=run.gold<4;nodeText(box,'small',card.effect);
+   const card=worldItem(powerCards,id,run.world),b=domButton(box,card.name+' · 4 gold',()=>{if(run.phase!=='market'||run.cards.includes(id)||run.gold<4)return;run.gold-=4;run.cards.push(id);persist();drawMap()});
+   if(run.world==='animal')b.prepend(relicImage(id));b.title=card.effect;b.disabled=run.gold<4;nodeText(box,'small',card.effect);
   }
  }
  crystalsUI(box);domButton(box,'Return to chart',completeStop,'primary');
@@ -116,7 +116,7 @@ function drawMap(){
  showView('expedition');document.body.dataset.act=String(run?.act||0);const box=el('run-content');box.replaceChildren();
  updateEquipmentBagButton();adventureHUD();
  el('expedition').classList.toggle('shopping',['recruit','market','event','forge','armory'].includes(run?.phase));
- el('run-status').textContent=run?[acts[run.act].label,'Stop '+(run.depth+1)+'/13',goldCaption(),run.hp+' HP','EXP · '+run.exp,'Interest · +'+interest(run)+' gold'].join(' · '):'Act I · Greyharbor';
+ el('run-status').textContent=run?[worldPack(run.world).acts[run.act].label,'Stop '+(run.depth+1)+'/13',goldCaption(),run.hp+' HP','EXP · '+run.exp,'Interest · +'+interest(run)+' gold'].join(' · '):'Act I · Greyharbor';
  if(!run){chartScene(null);return}
  if(run.phase==='recruit')recruitShop(box);
  else if(run.phase==='armory'){
@@ -130,7 +130,7 @@ function drawMap(){
   domButton(box,run.act?'Enter the Last Exchange':'Enter the Clockworks',()=>{crossToClockworks(run);persist();drawMap()},'primary');
  }
  else if(['win','loss'].includes(run.phase)){
-  nodeText(box,'h2',run.phase==='win'?(run.act===2?'The Gilded Company defeated':run.act?'The Clockworks cleared':'Greyharbor cleared'):'Expedition ended');nodeText(box,'p',acts[run.act].name);
+  nodeText(box,'h2',run.phase==='win'?(run.act===2?'The Gilded Company defeated':run.act?'The Clockworks cleared':'Greyharbor cleared'):'Expedition ended');nodeText(box,'p',worldPack(run.world).acts[run.act].name);
   domButton(box,'Start a new expedition',()=>embarkMenu(),'primary');
  }else chartScene(run);
 }
@@ -224,7 +224,7 @@ function planningUI(box){
  if(run.act===2){
   const label=nodeText(inputs,'label','Legendary contract');
   const sel=document.createElement('select');sel.add(new Option('Choose a recruit',''));
-  for(const u of ROSTER.filter(v=>v.cost===5))sel.add(new Option(u.name,u.id));
+  for(const u of worldPack(run.world).roster.filter(v=>v.cost===5))sel.add(new Option(u.name,u.id));
   sel.value=run.legendary||'';sel.onchange=()=>{run.legendary=sel.value;persist()};label.append(sel);
   nodeText(label,'small','One guaranteed copy on each new shelf.');
  }
@@ -232,7 +232,7 @@ function planningUI(box){
   const label=document.createElement('label');nodeText(label,'small',index?'Second focus':'First focus');
   const select=document.createElement('select');select.setAttribute('aria-label',index?'Second focus':'First focus');
   select.add(new Option('Follow my crew',''));
-  for(const v of index?complementary(target[0]):traits)select.add(new Option(v,v));
+  for(const v of index?complementary(target[0],run):traitsFor(run))select.add(new Option(v,v));
   select.value=run.focus[index]||'';select.onchange=()=>{setFocus(run,index,select.value);persist();drawMap()};
   label.append(select);inputs.append(label);nodeText(label,'span',t+' '+(counts[t]||0)+'/6','trait-progress');
  });
@@ -253,7 +253,7 @@ function planningUI(box){
 }
 function forgeUI(box){
  nodeText(box,'h2','Crystal forge');nodeText(box,'p','Choose one free role or faction crystal. Equip it on a piece outside that trait.');
- const options=traits.filter(t=>!run.gear.includes(t));
+ const options=traitsFor(run).filter(t=>!run.gear.includes(t));
  if(options.length){
   const select=document.createElement('select');select.setAttribute('aria-label','Forge crystal');
   for(const t of options)select.add(new Option(goods[t].name,t));

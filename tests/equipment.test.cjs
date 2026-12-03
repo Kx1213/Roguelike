@@ -5,10 +5,10 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const context = vm.createContext({});
-for (const file of ['roster.js', 'balance.js', 'battle.js', 'campaign.js', 'equipment.js']) {
+for (const file of ['roster.js', 'animals.js', 'worlds.js', 'balance.js', 'battle.js', 'animal-battle.js', 'campaign.js', 'equipment.js']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context, {filename:file});
 }
-vm.runInContext('const characters = Object.fromEntries(ROSTER.map(u => [u.id,u]))', context);
+vm.runInContext('const characters = allHeroes', context);
 const {newExpedition, mintPiece, purchasePiece, sellPiece, restoreEquipment, changeEquipment,
   expeditionUnit, dropsEquipment, equipmentChoices, claimEquipment, crossToClockworks,
   newTrial, resolveBasic, advanceTrial, factionFormation, factionTick} = context;

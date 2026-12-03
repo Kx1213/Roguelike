@@ -34,11 +34,11 @@ const roleText = {
  Reaver:'Attacks and spells heal their caster for a share of damage dealt, especially for Reavers.'
 };
 function crewUnit(id,pos,stars=1,extraTrait,key=id){
- const row=ROSTER.find(u=>u.id===id),s=row.stats,rank=stars-1;
+ const row=allHeroes[id],s=row.stats,rank=stars-1;
  // Continue each hero's authored one-to-two-star growth for later promotions.
  const stat=i=>rank===0?s[i]:Math.round(s[i+1]*(s[i+1]/s[i])**(rank-1));
  return {id,key,stars,name:row.name,x:pos[0],y:pos[1],hp:stat(0),maxHP:stat(0),atk:stat(2),mag:stat(4),
-  armor:s[6],mr:s[7],as:s[8],range:s[9],mana:s[10],cap:s[11],rank,roles:[...new Set([row.role,roles.includes(extraTrait)?extraTrait:null].filter(Boolean))],factions:[...new Set([row.faction,extraTrait&&!roles.includes(extraTrait)?extraTrait:null].filter(Boolean))],
+  armor:s[6],mr:s[7],as:s[8],range:s[9],mana:s[10],cap:s[11],rank,roles:[...new Set([row.role,roles.includes(roleFamily(extraTrait))?extraTrait:null].filter(Boolean))],factions:[...new Set([row.faction,extraTrait&&!roles.includes(roleFamily(extraTrait))?extraTrait:null].filter(Boolean))],
   shields:{},basics:0,crit:.10,drain:0,mark:null,hopAt:-100,next:.45,echo:false,healAt:-Infinity,
   facing:1,moveAt:.1,wounds:[],gearStep:0};
 }
@@ -47,10 +47,10 @@ function roleCounts(units){
  return Object.fromEntries(Object.entries(groups).map(([role,heroes])=>[role,heroes.size]));
 }
 function applyRoleStats(units){
- const counts=roleCounts(units);
+ const counts=Object.fromEntries(Object.entries(roleCounts(units)).map(([r,n])=>[roleFamily(r),n]));
  for(const u of units){
   const tier=role=>[0,1,2,4][Math.min(3,Math.floor((counts[role]||0)/2))];
-  const bonus=(role,crew,member)=>tier(role)*(u.roles.includes(role)?member:crew);
+  const bonus=(role,crew,member)=>tier(role)*(u.roles.some(r=>roleFamily(r)===role)?member:crew);
   u.as*=1+bonus('Marksman',.1,.4); u.mag*=1+bonus('Arcanist',.08,.25);
   u.atk*=1+bonus('Duelist',.05,.15); u.crit+=bonus('Duelist',.03,.10);
   u.drain+=bonus('Reaver',.03,.10);
@@ -60,7 +60,7 @@ function applyRoleStats(units){
 }
 function enemyFormation(ids,totalHP,totalAttack,period,armorBonus=0){
  const lines=[0,0];
- const specs=ids.map(id=>bossBook[id]||ROSTER.find(v=>v.id===id));
+ const specs=ids.map(id=>bossBook[id]||allHeroes[id]);
  const ranges=specs.map(v=>v.stats?v.stats[9]:v.range);
  const weights=ranges.map(range=>range===1?1.18:.86),total=weights.reduce((a,b)=>a+b,0);
  return ids.map((id,i)=>{
@@ -88,6 +88,10 @@ function unitByKey(s,key){return s.units.find(u=>u.key===key)||s.enemies.find(u=
 function nearestEnemy(s,u){
  const opponents=u.enemy?s.units:s.enemies;
  if(u.tauntUntil>s.t&&u.taunt?.hp)return u.taunt;
+ if(s.animalTiers?.Felines&&u.factions?.includes('Felines')){
+  const prey=opponents.filter(v=>v.hp&&distance(u,v)<=u.range).sort((a,b)=>a.hp/a.maxHP-b.hp/b.maxHP);
+  if(prey.length)return prey[0];
+ }
  let nearest,score=Infinity;
  for(const v of opponents)if(v.hp>0){
   const d=distance(u,v)*10+Math.abs(u.x-v.x);
@@ -103,6 +107,7 @@ function alliedHit(s,u,b,raw,magic=false){
  if(!b?.hp)return 0;
  const before=b.hp;b.hp=Math.max(0,b.hp-raw*100/(100+(magic?b.mr:b.armor)));
  const dealt=before-b.hp;heal(u,u.drain*dealt);if(u.id==='minnow'&&before<b.maxHP/2&&!u.pick){u.pick=true;u.mana=Math.min(u.cap,u.mana+(u.rank?10:6))}
+ if(!b.hp&&u.id==='rex')heal(u,.22*u.maxHP);
  return dealt;
 }
 const neighbors=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
@@ -137,7 +142,7 @@ function aim(s,u,d,type='basic'){
  u.facing=Math.sign(d.x-u.x)||u.facing||1;
  u.pose={type,start:s.t,contact:s.t+reach,end:s.t+reach+p[6],target:{x:d.x,y:d.y}};
  u.pending={type,at:u.pose.contact,target:d.key};
- u.next=s.t+Math.max(reach+.18,foe?u.period:1/(u.as*(u.tempo>s.t?(u.rank?1.24:1.15):1)));
+ u.next=s.t+Math.max(reach+.18,foe?u.period:1/((u.id==='horse'&&s.units.some(v=>v!==u&&v.hp&&distance(u,v)<=1)?1.22:1)*u.as*(u.tempo>s.t?(u.rank?1.24:1.15):1)));
 }
 function summon(s,u,kind,index,power,target){
  s.queue.push({at:s.t+.12+index*.24,kind,owner:u,power,target});
@@ -158,11 +163,14 @@ function arrive(s,q){
 function receive(s,u,raw,magic){
  const first=u.wounds.length===0,armor=u.armor+(u.id==='brindle'&&Object.values(u.shields).some(sh=>sh.value>0)?(u.rank?20:12):0);
  let dmg=Math.max(0,raw*100/(100+(magic?u.mr:armor))-(u.id==='cog'&&first?(u.rank?30:18):0));
+ if(u.id==='trike'&&u.hp>u.maxHP*.5)dmg*=.8;
+ if(u.id==='turtle'&&u.wounds.length%3===0)dmg*=.78;
  for(const sh of Object.values(u.shields)){const absorbed=Math.min(sh.value,dmg);sh.value-=absorbed;dmg-=absorbed}
  const porter=s.units.find(v=>v.id==='lockbox'&&v!==u&&v.hp>0&&directlyAhead(u,v));
  if(porter){const share=dmg*(porter.rank?.2:.12);porter.hp=Math.max(0,porter.hp-share);dmg-=share}
  const lost=Math.min(u.hp,dmg);
  u.hp=Math.max(0,u.hp-dmg);u.wounds.push({t:s.t,value:dmg});u.hitAt=s.t;
+ if(animals[u.id])animalWounds(s,u);
  if(u.id==='mora'&&u.hp<u.maxHP*.5&&!u.overdraft){u.overdraft=true;u.vampUntil=s.t+4}
  if(u.hp===0){event(s,'out',u.key,u.key,u.name+' falls.');for(const ally of s.units.filter(a=>a.hp>0)){
   if(ally.id==='fen')ally.harpoons=Math.min(2,(ally.harpoons||0)+1);
@@ -173,7 +181,8 @@ function receive(s,u,raw,magic){
 function dispatchCast(s,u,b,strength=1,skillId=u.id){
  const amount=(lo,hi)=>strength*(u.rank?hi:lo),phys=(lo,hi)=>alliedHit(s,u,b,amount(lo,hi)*u.atk),
  magic=(lo,hi)=>alliedHit(s,u,b,amount(lo,hi)*u.mag,true),front=s.units.find(v=>v.hp>0&&directlyAhead(u,v));
- event(s,'cast',u.key,b.key,u.name+' · '+ROSTER.find(c=>c.id===skillId).active);
+ event(s,'cast',u.key,b.key,u.name+' · '+allHeroes[skillId].active);
+ if(animals[skillId])return animalCast(s,u,b,animals[skillId],strength);
  switch(skillId){
   case 'brindle':addShield(s,u,'wall',amount(1.4,2.05)*u.mag,4);break;
   case 'toll':for(const v of [u,front].filter(Boolean))addShield(s,v,'bell',amount(1.05,1.5)*u.mag,3);break;
@@ -207,17 +216,19 @@ function resolveBasic(s,u,t,impact=false){
  if(!t?.hp||(u.range===1&&distance(u,t)>1))return;
  if(u.range>1&&!impact){event(s,u.enemy?'enemy':'basic',u.key,t.key);s.queue.push({kind:'projectile',owner:u,target:t,at:s.t+.20});return}
  if(u.enemy){u.attacks++;const heavy=u.attacks%4===0;const lost=receive(s,t,u.atk*(heavy?1.65:1),u.id==='glass-moth');
+  if(lost&&t.id==='crab')alliedHit(s,t,u,.18*lost);
   if(lost&&t.equipment?.includes('plate'))alliedHit(s,t,u,.30*lost);
   if(!impact)event(s,'enemy',u.key,t.key,heavy?u.name+' lands a heavy hit.':'');return}
  let power=u.atk*(random(s)<u.crit?1.5:1);
  if(u.id==='oarlock'||(u.id==='lark'&&(t.stun>s.t||t.rootUntil>s.t)))power+=u.atk*(u.rank?.4:.25);
  if(u.id==='pip'&&s.t-u.hopAt<=3&&!(u.fancyAt>s.t)){power+=u.atk*(u.rank?.3:.18);u.fancyAt=s.t+3;u.hopAt=-100}
+ if(animals[u.id])power*=animalBasicFactor(s,u,t);
  const dealt=alliedHit(s,u,t,power);if(u.vampUntil>s.t)heal(u,dealt*(u.rank?.24:.15));if(u.mark?.target===t)u.mark.damage+=dealt;
  if(u.equipment?.includes('whalehook'))alliedHit(s,u,t,.03*t.maxHP);
  if(u.equipment?.includes('quill'))alliedHit(s,u,t,.40*u.mag,true);
  if(u.id==='wisp'&&!u.basics)alliedHit(s,u,t,(u.rank?.75:.45)*u.mag,true);
  if(u.id==='fen'&&u.harpoons>0){alliedHit(s,u,t,(u.rank?1:.65)*u.atk);u.harpoons--}
- u.basics++;if(u.id==='cinch'&&u.basics%3===0)u.tempo=s.t+4;
+ u.basics++;if(animals[u.id])animalFollowup(s,u,t);if(u.id==='cinch'&&u.basics%3===0)u.tempo=s.t+4;
  for(const agent of s.units)if(agent.tag?.target===t)agent.tag.hits.add(u.key);
  u.mana=Math.min(u.cap,u.mana+8+(u.equipment?.includes('spindle')?5:0));t.hitAt=s.t;if(!impact)event(s,'basic',u.key,t.key);
 }
@@ -283,6 +294,11 @@ function factionFormation(s,r){
  const counts=formationCounts(r),members=t=>s.units.filter(u=>u.factions.includes(t));
  const tier=t=>Math.min(3,Math.floor((counts[t]||0)/2));
  s.fieldCounts=counts;
+ if(r.world==='animal'){
+  s.animalTiers=Object.fromEntries(animalFactions.map(f=>[f,tier(f)]));
+  for(const u of s.units){u.huntAttack=u.atk;u.startAS=u.as}
+  return;
+ }
  const masks=members('Mask Troupe'),maskTier=tier('Mask Troupe');
  if(maskTier&&r.masks.length){
   const available=maskTier===1?r.masks.slice(-1):r.masks;
@@ -305,6 +321,7 @@ function factionFormation(s,r){
  s.bookieTier=tier('Greyharbor Bookmakers');
 }
 function factionTick(s){
+ if(s.animalTiers)animalTick(s);
  if(s.gates&&s.t>=s.gateTime){
   for(const [a,b] of s.gates)if(a.hp&&b.hp){
    const dest={x:a.x,y:a.y};movePiece(s,a,{x:b.x,y:b.y},.22);movePiece(s,b,dest,.22);

@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const c=vm.createContext({});for(const f of ['roster','balance','battle','campaign','equipment'])vm.runInContext(fs.readFileSync(require.resolve('../'+f+'.js'),'utf8'),c);
-vm.runInContext('const characters=Object.fromEntries(ROSTER.map(u=>[u.id,u]))',c);
+const c=vm.createContext({});for(const f of ['roster','animals','worlds','balance','battle','animal-battle','campaign','equipment'])vm.runInContext(fs.readFileSync(require.resolve('../'+f+'.js'),'utf8'),c);
+vm.runInContext('const characters=allHeroes',c);
 test('three independent seeded maps, carried roster and guaranteed contract on fresh Act III shelves',()=>{
  const r=c.newExpedition();r.bag.push('helm');const bosses=[];
  for(let a=0;a<3;a++){

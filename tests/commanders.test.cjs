@@ -1,8 +1,8 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 function game(){
  const data=new Map(),c=vm.createContext({localStorage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)}});
- for(const f of ['roster','balance','battle','campaign','command','equipment'])vm.runInContext(fs.readFileSync(require.resolve('../'+f+'.js'),'utf8'),c);
- vm.runInContext('let runKey="guest";const characters=Object.fromEntries(ROSTER.map(u=>[u.id,u]))',c);return c;
+ for(const f of ['roster','animals','worlds','balance','battle','animal-battle','campaign','command','equipment'])vm.runInContext(fs.readFileSync(require.resolve('../'+f+'.js'),'utf8'),c);
+ vm.runInContext('let runKey="guest";const characters=allHeroes',c);return c;
 }
 test('commander eligibility is persistent, account scoped, and independent of passive unlocks',()=>{
  const c=game(),r=c.newExpedition();r.act=1;

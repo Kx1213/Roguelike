@@ -30,9 +30,9 @@ function drawTraits(){
  const box=el('bonuses');box.replaceChildren();
  const counts=current.fieldCounts||roleCounts(current.units);
  for(const [role,n] of Object.entries(counts).sort((a,b)=>b[1]-a[1])){
-  const b=domButton(box,'',()=>traitInfo(role,n+' fielded. '+(roleText[role]||factionEffects[role])+' Bonus tiers at 2, 4 and 6 different pieces.'),'trait');
+  const b=domButton(box,'',()=>traitInfo(role,n+' fielded. '+(roleText[roleFamily(role)]||animalFactionRules[role]||factionEffects[role])+' Bonus tiers at 2, 4 and 6 different pieces.'),'trait');
   b.dataset.active=String(n>=2);b.title=role+' · '+n+' fielded';
-  const img=new Image();img.alt='';img.src=assetPath('assets/traits/'+slug(role)+'.png');b.append(img,document.createTextNode(role+' '+n+'/'+(n>=5?6:n>=3?4:2)));
+  const img=new Image();img.alt='';img.src=traitIcon(role);b.append(img,document.createTextNode(role+' '+n+'/'+(n>=5?6:n>=3?4:2)));
  }
  const bell=current.units.find(u=>u.id==='toll'),link=bell&&current.units.find(u=>directlyAhead(bell,u));
  if(link&&!current.on&&!current.done)domButton(box,'Second Ring · '+link.name,()=>traitInfo('Second Ring','Toll echoes '+link.name+'’s first cast when they start in this formation.'),'combo-link');
@@ -63,13 +63,13 @@ function slotRow(container,row,compact=false){
   b.dataset.row=row;b.dataset.slot=String(i);b.title=key?label+' · '+pieceLabel(run,key):label;
   b.setAttribute('aria-label',b.title);
   if(key){
-   const p=run.pieces[key],img=new Image();img.src=spritePath(p.hero);img.alt='';img.draggable=false;b.append(img);
+   const p=run.pieces[key],img=new Image();img.src=spritePath(p.hero,p.stars);img.alt='';img.draggable=false;b.append(img);
    nodeText(b,'strong',characters[p.hero].name);nodeText(b,'span',starsLabel(p.stars),'piece-stars');b.dataset.pieceKey=key;
    const equipped=p.equipment.filter(Boolean);
    if(equipped.length){
     const icons=nodeText(b,'span',equipped.map(id=>equipmentBook[id].mark).join(''),'piece-equipment');
     icons.setAttribute('aria-hidden','true');
-    b.title+=' · '+equipped.map(id=>equipmentBook[id].name).join(' · ');b.setAttribute('aria-label',b.title);
+    b.title+=' · '+equipped.map(id=>worldItem(equipmentBook,id,run.world).name).join(' · ');b.setAttribute('aria-label',b.title);
    }
   }else{nodeText(b,'i','+');nodeText(b,'small',String(i+1))}
 
@@ -98,7 +98,7 @@ let demoFrame=0;
 function displayAttack(id){
  cancelAnimationFrame(demoFrame);const canvas=el('attack-preview');if(!canvas||!scene?.textures.exists(id))return;
  const g=canvas.getContext('2d'),spec=characters[id],profile=techniques[id],melee=spec.stats[9]===1,begin=performance.now();
- const fighter={id,range:spec.stats[9],x:0,y:0,facing:1},art=scene.textures.get(id).getSourceImage();
+ const fighter={id,range:spec.stats[9],x:0,y:0,facing:1},art=unitImage(id,1);
  const render=now=>{
   if(!canvas.isConnected||el('guide').hidden)return;
   const t=(now-begin)/1000,beat=t%1.75,u=t-beat;
@@ -106,7 +106,7 @@ function displayAttack(id){
   const pose=poseOf(fighter,t),origin=coords(fighter),x=70+(pose.x-origin.x)*.65,base=134,tx=melee?170:265;
   g.clearRect(0,0,330,155);strokePath(g,[[12,base+2],[314,base+2]],'#acc0a35f',1);
   g.fillStyle='#caa76b';g.fillRect(tx-2,84,4,50);ring(g,tx,76,15,'#dbc49b',3);ring(g,tx,76,8,'#a08c6e',2);
-  cutout(g,art,x,base,106,{...pose,lift:pose.lift*.7});
+  if(art)cutout(g,art,x,base,106,{...pose,lift:pose.lift*.7});
   const elapsed=t-fighter.pose.contact;
   if(elapsed>=0&&elapsed<.4)effectPaint(g,{id,kind:melee?'melee':'ranged',a:{x:x+18,y:base-58},b:{x:tx,y:76},start:fighter.pose.contact,life:.4},t);
   if(t<4.9)demoFrame=requestAnimationFrame(render);
@@ -118,7 +118,7 @@ function syncBattle(){
   document.body.dataset.act=String(mode==='run'?run.act:0);
   document.body.dataset.battle=ended?'ended':fighting?'combat':'formation';
   el('foe-img').src=spritePath(foe.id);healthHUD();
-  el('chapter').textContent=mode==='run'?'Expedition · '+acts[run.act].label:'Battle trial · Act I';
+  el('chapter').textContent=mode==='run'?'Expedition · '+worldPack(run.world).acts[run.act].label:'Battle trial · Act I';
   el('encounter-name').textContent=mode==='run'?current.title:'Greyharbor Quay';
   el('outcome').hidden=!ended;el('settings').hidden=mode==='run';el('fight').hidden=ended&&mode==='run';
   el('runback').hidden=mode!=='run'||!ended;
@@ -200,7 +200,7 @@ function chartScene(r,preview,scrollPosition){
  const scout=document.createElement('div');scout.className='chart-scout';box.append(scout);
  const info=document.createElement('div');scout.append(info);
  nodeText(info,'small',pick?'Stop '+(pick.floor+1)+'/13 · '+routeLabel(pick):'New expedition');
- nodeText(info,'strong',pick?.enemy?(bossBook[pick.enemy]||characters[pick.enemy]).name:pick?routeLabel(pick):acts[state.act].name);
+ nodeText(info,'strong',pick?.enemy?(bossBook[pick.enemy]||characters[pick.enemy]).name:pick?routeLabel(pick):worldPack(state.world).acts[state.act].name);
  const descriptions={market:'Spend gold on gear or a trait crystal.',event:'No fight · Take 3 gold or a free reroll.',forge:'Choose a free role or faction crystal.',boss:'Defeat the entire guard formation.'};
  if(pick?.enemy){
   const lead=domButton(scout,'',()=>inspectHero(pick.enemy,{unit:encounterEnemies(state,pick).find(u=>u.id===pick.enemy)}),'portrait-button');

@@ -301,3 +301,8 @@ body[data-view="expedition"]:has(.map-reward) .chart-scout,body:has(.map-reward)
 #shop-window{width:min(760px,94vw)}
 body:has(#shop-window[open]) .shopcards .card{font-size:14px}
 #shop-hotkey{font-size:20px}
+body[data-world=animal]{--mint:#b9d78f;--brass:#eac178;--iron:#203e35;--line:#7d8251}
+body[data-world=animal][data-act="0"]{--scene:url("assets/scenes/basin.webp")}
+body[data-world=animal][data-act="1"]{--scene:url("assets/scenes/reef.webp")}
+body[data-world=animal][data-act="2"]{--scene:url("assets/scenes/canopy.webp")}
+.habitat-glyph{width:36px;height:36px;object-fit:contain;vertical-align:middle}

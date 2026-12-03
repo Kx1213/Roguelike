@@ -6,8 +6,6 @@ const commanders={
  adaptive:{name:'The Cartographer',style:'Adaptive',active:'Turn the flank',passive:'Survey the field',
   action:'The front two rows gain 18% health. The back three rows gain 18% attack speed for the next battle.',effect:'Each market or forge grants a free shop refresh.',cooldown:2}
 };
-const worldPacks={original:{name:'Original World',roster:ROSTER}};
-function worldPack(id){return worldPacks[id]||worldPacks.original}
 function commandProfile(){
  try{return JSON.parse(localStorage.getItem(runKey+':commanders'))||{}}catch{return {}}
 }

@@ -9,10 +9,17 @@ const playArea={left:.025,top:.16,width:.95,height:.80};
 const coords=u=>({x:stageView.width*(playArea.left+playArea.width*(u.x+.5)/boardCols),
  y:stageView.height*(playArea.top+playArea.height*(u.y+.89)/boardRows)});
 function rangeLabel(spec){return spec.stats[9]===1?'Melee · 1 tile':'Ranged · '+spec.stats[9]+' tiles'}
-const lookup=id=>ROSTER.find(u=>u.id===id);
-const characters=Object.fromEntries(ROSTER.map(u=>[u.id,u]));
+const lookup=id=>allHeroes[id];
+const characters=allHeroes;
 const assetPath=path=>window.SECOND_MOVE_ART?.[path]||path;
-const spritePath=id=>assetPath('assets/'+(bossBook[id]?'bosses':['wicker-hatchling','drowned-deckhand'].includes(id)?'summons':'characters')+'/'+id+'.png');
+const spritePath=(id,stars=1)=>animals[id]?assetPath('assets/animals/'+id+'-'+Math.min(3,stars||1)+'.webp'):assetPath('assets/'+(bossBook[id]?'bosses':['wicker-hatchling','drowned-deckhand'].includes(id)?'summons':'characters')+'/'+id+'.png');
+const animalImages=new Map();
+function unitImage(id,stars=1){
+ if(!animals[id])return scene.textures.get(id).getSourceImage();
+ const src=spritePath(id,stars);let img=animalImages.get(src);
+ if(!img){img=new Image();animalImages.set(src,img);img.onload=()=>{if(ready)renderStage()};img.src=src}
+ return img.complete&&img.naturalWidth?img:null;
+}
 function curUnits(){return [...current.units,...current.enemies]}
 // Paint the cutouts as flexible paper puppets. Feet stay planted through the wind-up;
 // the upper silhouette and weapon lead through contact and settle independently.
@@ -192,7 +199,7 @@ function renderStage(){
   if(dead&&u.fellAt==null)u.fellAt=t;
   const fall=dead?clamp01((t-u.fellAt)/.5):0;
   if(fall>=1)continue;
-  const art=scene.textures.get(u.id).getSourceImage(),size=149;
+  const art=unitImage(u.id,u.stars),size=149;if(!art)continue;
   cutout(g,art,p.x,p.y+12*fall,size,{...p,tilt:p.tilt+.75*fall*p.dir},1-fall);
   if(dead)continue;
   const x=p.floorX-30,y=p.floorY+4;
@@ -252,7 +259,7 @@ function drawControls(){
  const locked=current.on||Boolean(current.done);
  el('party').replaceChildren();for(const u of current.units){
   const spec=lookup(u.id),btn=document.createElement('button');btn.className='member';
-  btn.innerHTML='<img alt="" src="'+spritePath(u.id)+'"><strong>'+u.name+(mode==='run'||u.rank?' '+'★'.repeat(u.stars):'')+'</strong><small>'+(spec.stats[9]===1?'Melee':'Ranged')+'</small>';if(!locked)btn.dataset.pieceKey=u.key;btn.title=spec.faction+' · '+spec.role+' · '+rangeLabel(spec);btn.onclick=()=>inspectHero(u.id,{unit:u});el('party').append(btn);
+  btn.innerHTML='<img alt="" src="'+spritePath(u.id,u.stars)+'"><strong>'+u.name+(mode==='run'||u.rank?' '+'★'.repeat(u.stars):'')+'</strong><small>'+(spec.stats[9]===1?'Melee':'Ranged')+'</small>';if(!locked)btn.dataset.pieceKey=u.key;btn.title=spec.faction+' · '+spec.role+' · '+rangeLabel(spec);btn.onclick=()=>inspectHero(u.id,{unit:u});el('party').append(btn);
  }
  const roleCounts={};for(const u of current.units){let role=characters[u.id].role;roleCounts[role]=(roleCounts[role]||0)+1}
  el('bonuses').replaceChildren();for(const [r,n] of Object.entries(roleCounts)){if(n<2)continue;let tag=document.createElement('span');tag.textContent=r+' ×'+n;tag.title=r==='Marksman'?'Attack speed +10% for allies, +40% for Marksmen':r==='Bastion'?'HP, armor and resistance +5% for allies, +15% for Bastions. Grants an opening shield.':'A shared role bonus is active.';el('bonuses').append(tag)}
@@ -273,14 +280,16 @@ el('fight').onclick=fight;
 el('reset').onclick=()=>mode==='run'?beginRunBattle():resetTrial();el('boss').onchange=resetTrial;el('star').onchange=resetTrial;
 function showView(name){
  clearPieceDrag();
- document.body.dataset.view=name;el('chapter').textContent=name==='guide'?'Crew archive':name==='expedition'||mode==='run'?'Expedition · '+acts[run?.act||0].label:'Battle trial · Act I';if(name!=='trial')el('encounter-name').textContent=name==='guide'?'Greyharbor Field Guide':acts[run?.act||0].name;
+ document.body.dataset.world=(name==='trial'&&mode==='trial'?'original':run?.world)||'original';
+ if(name==='guide')guide();
+ document.body.dataset.view=name;el('chapter').textContent=name==='guide'?'Crew archive':name==='expedition'||mode==='run'?'Expedition · '+worldPack(run?.world).acts[run?.act||0].label:'Battle trial · Act I';if(name!=='trial')el('encounter-name').textContent=name==='guide'?(run?.world==='animal'?'Animal Field Guide':'Greyharbor Field Guide'):worldPack(run?.world).acts[run?.act||0].name;
  const behindMap=name==='expedition'&&run&&!tutorialActive;el('trial').hidden=name!=='trial'&&!behindMap;el('trial').inert=name!=='trial';el('guide').hidden=name!=='guide';if(el('expedition'))el('expedition').hidden=name!=='expedition';
  for(const id of ['trial','codex','map']){let b=el(id+'tab');if(b)b.setAttribute('aria-selected',String((name==='trial'&&id==='trial')||(name==='guide'&&id==='codex')||(name==='expedition'&&id==='map')))}
 }
 el('trialtab').onclick=()=>{if(mode==='run'&&(!current.on||current.done)){mode='trial';positions=clonePos(basePositions);el('boss').value='iron-ram';resetTrial()}showView('trial')};
 el('codextab').onclick=()=>showView('guide');
 const catalog=el('catalog'),filter=el('filter');
-for(const f of new Set(ROSTER.map(x=>x.faction)))filter.add(new Option(f,f));
+
 function reveal(u){
  const s=u.stats,plate=el('folio-detail');plate.className='plate';
  plate.innerHTML='<button class="portrait-button" aria-label="'+u.name+'"><img alt="" src="'+spritePath(u.id)+'"></button><small>'+u.faction+' · '+u.role+'</small><h2>'+u.name+'</h2><p class="stats">'+u.cost+' gold · '+s[0]+' HP · '+s[2]+' ATK · '+s[4]+' MAG</p><p>'+u.concept+'</p><h3>'+u.active+'</h3><small>Active · Full mana</small><p>'+u.skill+'</p><h3>'+u.passive+'</h3><small>Passive</small><p>'+u.effect+'</p>';
@@ -291,10 +300,15 @@ function reveal(u){
   const demo=document.createElement('button');demo.className='preview-strike';demo.textContent='Watch attack';demo.onclick=()=>{preview.hidden=false;displayAttack(u.id)};
   plate.append(demo,preview);plate.scrollTop=0;
 }
-const guideRoles=['Marksman','Duelist','Reaver','Arcanist','Bastion'];
-const guideFactions=['Mask Troupe','Borrowed Hour','Gatepainters','Lantern Ferrymen','Greyharbor Bookmakers'];
+const originalGuideRoles=['Marksman','Duelist','Reaver','Arcanist','Bastion'];
+const originalGuideFactions=['Mask Troupe','Borrowed Hour','Gatepainters','Lantern Ferrymen','Greyharbor Bookmakers'];
 let selectedGuideId='';
 function guide(){
+ const pack=worldPack(run?.world),animal=run?.world==='animal',guideRoles=animal?pack.roles:originalGuideRoles,guideFactions=animal?pack.factions:originalGuideFactions;
+ if(filter.dataset.world!==pack.name){
+  while(filter.options.length>1)filter.remove(1);
+  for(const f of guideFactions)filter.add(new Option(f,f));filter.dataset.world=pack.name;
+ }
  const table=document.createElement('table');table.className='roster-matrix';table.setAttribute('aria-label','Characters by faction and role');
  const headings=document.createElement('thead'),heading=document.createElement('tr');
  for(const label of ['Faction / Role',...guideRoles]){
@@ -304,10 +318,10 @@ function guide(){
  const shown=[];
  for(const faction of guideFactions.filter(f=>!filter.selectedIndex||filter.value===f)){
   const row=document.createElement('tr');const head=document.createElement('th');head.scope='row';
-  const glyph=new Image();glyph.src=assetPath('assets/traits/'+faction.toLowerCase().replaceAll(' ','-')+'.png');glyph.alt='';
+  const glyph=new Image();glyph.src=traitIcon(faction);glyph.alt='';
   const label=document.createElement('span');label.textContent=faction;head.append(glyph,label);row.append(head);
   for(const role of guideRoles){
-   const u=ROSTER.find(piece=>piece.faction===faction&&piece.role===role);const cell=document.createElement('td');row.append(cell);
+   const u=pack.roster.find(piece=>piece.faction===faction&&piece.role===role);const cell=document.createElement('td');row.append(cell);
    const card=document.createElement('button');card.type='button';card.className='card';card.dataset.unit=u.id;
    card.setAttribute('aria-label',[u.name,u.faction,u.role,u.cost+' gold'].join(' · '));
    const img=new Image();img.alt='';img.src=spritePath(u.id);
@@ -316,7 +330,7 @@ function guide(){
   }
   body.append(row);
  }
- catalog.replaceChildren(table);const selected=shown.find(u=>u.key===selectedGuideId)||shown[0];
+ catalog.replaceChildren(table);const selected=shown.find(u=>u.id===selectedGuideId)||shown[0];
  if(selected)reveal(selected);
 }
 filter.onchange=guide;guide();resetTrial();

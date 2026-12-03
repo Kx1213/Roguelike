@@ -25,8 +25,8 @@ function mixList(list,random){
 const chartCache=new Map();
 function routeChart(r){
  const legacyEnd=r.legacyChart?.act===r.act?r.legacyChart.floor:-1;
- const key=[r.seed,r.act,legacyEnd].join('/');if(chartCache.has(key))return chartCache.get(key);
- const act=acts[r.act],random=seededRoll(r.seed+Math.imul(r.act+1,0x9e3779b1));
+ const key=[r.world||'original',r.seed,r.act,legacyEnd].join('/');if(chartCache.has(key))return chartCache.get(key);
+ const act=worldPack(r.world).acts[r.act],random=seededRoll(r.seed+Math.imul(r.act+1,0x9e3779b1));
  const enemies=mixList(act.enemies,random);let enemyIndex=0;
  const layers=floorMix[r.act].map((mix,floor)=>mixList(mix,random).map((symbol,i)=>{
   const lane=mix.length===1?1:i,kind=nodeTypes[symbol];
@@ -67,16 +67,16 @@ function routeChart(r){
  if(chartCache.size>4)chartCache.clear();chartCache.set(key,layers);return layers;
 }
 function enemyRoster(r,n){
- if(n.kind==='boss')return finalSquads[n.enemy];
+ if(n.kind==='boss')return worldPack(r.world).squads[n.enemy];
  const elite=n.kind==='elite';
  const count=3+r.act+Math.floor(n.floor/5)+(elite||n.risk==='dangerous'?1:0);
  const random=seededRoll(r.seed+Math.imul(r.act+1,65537)+n.floor*47+n.lane);
- const pool=mixList(acts[r.act].enemies.filter(id=>id!==n.enemy),random);
+ const pool=mixList(worldPack(r.world).acts[r.act].enemies.filter(id=>id!==n.enemy),random);
  const melee=id=>characters[id].stats[9]===1;
  const partner=pool.find(id=>melee(id)!==melee(n.enemy));
  return [n.enemy,partner,...pool.filter(id=>id!==partner)].slice(0,count);
 }
-function encounterTitle(n){return n.kind==='boss'?squadNames[n.enemy]:characters[n.enemy].name+' · '+nodeLabels[n.kind]}
+function encounterTitle(n){return n.kind==='boss'?(animalBossNames[n.enemy]||squadNames[n.enemy]):characters[n.enemy].name+' · '+nodeLabels[n.kind]}
 function choicesAt(r){
  const chart=routeChart(r);if(!r.depth)return chart[0];
  const previous=chart[r.depth-1].find(n=>n.lane===r.trail[r.depth-1]);
@@ -89,7 +89,7 @@ function slotLimit(r){
 const factionList=[...new Set(ROSTER.map(u=>u.faction))];
 const traits=[...roles,...factionList];
 const hasNative=(u,trait)=>u.role===trait||u.faction===trait;
-const complementary=trait=>roles.includes(trait)?factionList:roles;
+function complementary(trait,r){const pack=worldPack(r.world);return pack.roles.includes(trait)?pack.factions:pack.roles}
 const benchSize=9;
 const starsLabel=n=>'★'.repeat(n);
 const fieldKeys=r=>r.field.filter(Boolean);
@@ -171,13 +171,13 @@ function bestNative(r,options){
  return [...options].sort((a,b)=>score(b)-score(a))[0];
 }
 function plans(r){
- const primary=r.focus[0]||bestNative(r,traits);
- return r.act===0?[primary]:[primary,r.focus[1]||bestNative(r,complementary(primary))];
+ const primary=r.focus[0]||bestNative(r,traitsFor(r));
+ return r.act===0?[primary]:[primary,r.focus[1]||bestNative(r,complementary(primary,r))];
 }
 function setFocus(r,index,trait){
- if(index===0){r.focus[0]=traits.includes(trait)?trait:null;
-  if(!complementary(plans(r)[0]).includes(r.focus[1]))r.focus[1]=null;
- }else if(r.act>=1)r.focus[1]=complementary(plans(r)[0]).includes(trait)?trait:null;
+ if(index===0){r.focus[0]=traitsFor(r).includes(trait)?trait:null;
+  if(!complementary(plans(r)[0],r).includes(r.focus[1]))r.focus[1]=null;
+ }else if(r.act>=1)r.focus[1]=complementary(plans(r)[0],r).includes(trait)?trait:null;
 }
 function formationCounts(r,ids=fieldKeys(r)){
  const groups={};
@@ -208,13 +208,14 @@ function fieldPlan(r){
 }
 function recruitOffers(r,opening=false,random=Math.random){
  const cap=r.act?5:r.depth<2?2:r.depth<4?3:r.depth<7?4:5;
- const eligible=ROSTER.filter(u=>u.cost<=cap);
+ const roster=worldPack(r.world).roster;
+ const eligible=roster.filter(u=>u.cost<=cap);
  const pick=list=>list[Math.floor(random()*list.length)];
- const bag=eligible.length?eligible:ROSTER;
+ const bag=eligible.length?eligible:roster;
  const shelf=[];
  if(r.act===2&&r.legendary&&characters[r.legendary]?.cost===5)shelf.push(r.legendary);
  if(opening){
-  for(const melee of [true,false])shelf.push(pick(ROSTER.filter(u=>u.cost===1&&(u.stats[9]===1)===melee)).id);
+  for(const melee of [true,false])shelf.push(pick(roster.filter(u=>u.cost===1&&(u.stats[9]===1)===melee)).id);
  }
  for(const t of plans(r)){
   const candidates=bag.filter(u=>hasNative(u,t)&&!shelf.includes(u.id));
@@ -227,9 +228,9 @@ function recruitOffers(r,opening=false,random=Math.random){
  }
  return shelf;
 }
-function newExpedition(){
+function newExpedition(world='original'){
  const r={version:5,chartVersion:2,act:0,depth:0,seed:Math.floor(Math.random()*0x100000000),trail:[],history:[],phase:'recruit',returnTo:'route',
-  world:'original',commander:'snowball',nextCommand:0,winChain:0,cards:[],gold:balance.openingGold,hp:balance.hp,exp:0,nextPiece:0,pieces:{},field:Array(9).fill(null),bench:Array(benchSize).fill(null),formation:{},gear:[],crystals:{},bag:[],patrolWins:0,focus:[null,null],masks:[],streak:0,chest:0,stock:[]};
+  world,commander:'snowball',nextCommand:0,winChain:0,cards:[],gold:balance.openingGold,hp:balance.hp,exp:0,nextPiece:0,pieces:{},field:Array(9).fill(null),bench:Array(benchSize).fill(null),formation:{},gear:[],crystals:{},bag:[],patrolWins:0,focus:[null,null],masks:[],streak:0,chest:0,stock:[]};
  r.offers=recruitOffers(r,true);return r;
 }
 function rewardGold(r,n){
