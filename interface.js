@@ -106,7 +106,7 @@ function displayAttack(id){
   const pose=poseOf(fighter,t),origin=coords(fighter),x=70+(pose.x-origin.x)*.65,base=134,tx=melee?170:265;
   g.clearRect(0,0,330,155);strokePath(g,[[12,base+2],[314,base+2]],'#acc0a35f',1);
   g.fillStyle='#caa76b';g.fillRect(tx-2,84,4,50);ring(g,tx,76,15,'#dbc49b',3);ring(g,tx,76,8,'#a08c6e',2);
-  if(art)cutout(g,art,x,base,106,{...pose,lift:pose.lift*.7});
+  if(animals[id])paintAnimal(g,unitImage(id),fighter,{...pose,x,y:base},t,0,106);else if(art)cutout(g,art,x,base,106,{...pose,lift:pose.lift*.7});
   const elapsed=t-fighter.pose.contact;
   if(elapsed>=0&&elapsed<.4)effectPaint(g,{id,kind:melee?'melee':'ranged',a:{x:x+18,y:base-58},b:{x:tx,y:76},start:fighter.pose.contact,life:.4},t);
   if(t<4.9)demoFrame=requestAnimationFrame(render);

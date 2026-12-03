@@ -95,7 +95,7 @@ function effectPaint(g,fx,t){
  g.save();g.globalAlpha=Math.min(1,(1-p)*5);g.lineCap='round';g.lineJoin='round';
  const dx=b.x-a.x,dy=b.y-a.y,ang=Math.atan2(dy,dx),dir=dx>=0?1:-1;
  const x=a.x+dx*travel,y=a.y+dy*travel,fade=1-p;
- if(kind==='hatch'||kind==='shade'){
+ if(kind==='animal-skill'||kind==='animal-basic'){paintAnimalImpact(g,fx,p)}else if(kind==='hatch'||kind==='shade'){
   const art=scene.textures.get(kind==='hatch'?'wicker-hatchling':'drowned-deckhand').getSourceImage();
   const jump=Math.sin(p*Math.PI)*33+Math.abs(Math.sin(p*Math.PI*5))*7;
   g.translate(x,y+30-jump);g.rotate(dir*.12*Math.sin(p*22));g.scale(dir,1);g.drawImage(art,-27,-35,54,54);
@@ -200,7 +200,7 @@ function renderStage(){
   const fall=dead?clamp01((t-u.fellAt)/.5):0;
   if(fall>=1)continue;
   const art=unitImage(u.id,u.stars),size=149;if(!art)continue;
-  cutout(g,art,p.x,p.y+12*fall,size,{...p,tilt:p.tilt+.75*fall*p.dir},1-fall);
+  if(animals[u.id])paintAnimal(g,art,u,p,t,fall,size);else cutout(g,art,p.x,p.y+12*fall,size,{...p,tilt:p.tilt+.75*fall*p.dir},1-fall);
   if(dead)continue;
   const x=p.floorX-30,y=p.floorY+4;
   g.fillStyle='#13262b';g.fillRect(x-1,y-1,62,foe?6:9);g.fillStyle=foe?'#ee997b':'#9de3b4';g.fillRect(x,y,60*u.hp/u.maxHP,4);
@@ -218,6 +218,10 @@ function showEvents(events){
   const pos=poseOf(u,ev.t),dest=poseOf(v,ev.t),dir=u.facing||1;
   const a={x:pos.x+dir*28,y:pos.y-pos.lift-77},b={x:dest.x,y:dest.y-70-dest.lift};
   let kind=ev.kind==='portal'?'echo':ev.kind,life=.37;
+  if(animals[u.id]&&['basic','enemy','cast'].includes(kind)){
+   paintFX.push({id:u.id,stars:u.stars||1,kind:kind==='cast'?'animal-skill':'animal-basic',a,b,start:ev.t,life:kind==='cast'?.62:.30});
+   continue;
+  }
   if(kind==='cast'){
    if(['mara','edda'].includes(u.id))continue;
    if(['brindle','cog','toll','lockbox','wisp'].includes(u.id)){kind='guard';Object.assign(b,{x:pos.x,y:pos.y-65})}

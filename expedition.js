@@ -84,11 +84,6 @@ function recruitShop(box){
  shopFormation(box);
  planningUI(box);
 }
-function marketStock(){
- const ranked=[...plans(run),...mixList(traitsFor(run),Math.random)];
- const options=[...new Set(ranked)].filter(t=>!run.gear.includes(t));
- return [run.gear.includes('metronome')?'bulwark':'metronome',...options.slice(0,2)].filter(t=>!run.gear.includes(t));
-}
 function itemShop(box){
  nodeText(box,'h2',run.act?'The gear exchange':'Chandler’s stall');nodeText(box,'p','Fit out your crew for the rest of this expedition.');
  const shelf=document.createElement('div');shelf.className='shopcards item-shelf';box.append(shelf);
@@ -134,37 +129,11 @@ function drawMap(){
   domButton(box,'Start a new expedition',()=>embarkMenu(),'primary');
  }else chartScene(run);
 }
-function assignPositions(){
- const used=new Set(),result={};
- for(const id of fieldKeys(run)){
-  const p=run.formation[id];if(p?.length===2&&canDeployAt(p[0],p[1])&&!used.has(p.join(','))){result[id]=[...p];used.add(p.join(','))}
- }
- const frontToBack=Array.from({length:boardRows-frontRow},(_,i)=>frontRow+i);
- for(const id of fieldKeys(run).filter(id=>!result[id])){
-  const rows=pieceSpec(run,id).stats[9]===1?frontToBack:[...frontToBack].reverse();
-  const slots=rows.flatMap(y=>centerColumns.map(x=>[x,y]));const p=slots.find(pair=>!used.has(pair.join(',')));result[id]=p;used.add(p.join(','));
- }
- return result;
-}
-function encounterEnemies(state,n){
- const ids=enemyRoster(state,n),act=state.act,depth=n.floor,elite=n.kind==='elite',tuning=balance.acts[act];
- if(n.kind==='boss'){
-  return enemyFormation(ids,tuning.bossHP,tuning.bossAttack,tuning.bossPeriod,6*(act+1));
- }else{
-  const threat=elite?1.5:n.risk==='dangerous'?1.22:n.risk==='sheltered'?.8:1;
-  const hp=(characters[n.enemy].stats[0]*.62+tuning.hp+depth*tuning.hpStep)*threat;
-  const attack=(tuning.attack+depth*tuning.attackStep)*(elite?1.55:1.3*threat);
-  return enemyFormation(ids,hp,attack,elite?1.35:1.55,act*9);
- }
-}
 function beginRunBattle(){
  const n=encounterNode(run);
  if(!n||!['battle','boss'].includes(run.phase))return;
- mode='run';showView('trial');positions=assignPositions();
- const base=newTrial(basePositions,false,'iron-ram');
- base.units=fieldKeys(run).map(key=>expeditionUnit(run,key,positions[key]));
- applyRoleStats(base.units);factionFormation(base,run);
- base.title=encounterTitle(n);base.enemies=encounterEnemies(run,n);
+ mode='run';showView('trial');positions=assignPositions(run);
+ const base=createEncounter(run,n,positions);
  if(tutorialActive){
   base.enemies=enemyFormation(['brindle','pip','wick'],1300,70,1.6);
   base.units.find(u=>u.id==='mara').mana=characters.mara.stats[11];
@@ -175,38 +144,11 @@ function beginRunBattle(){
 function finishBattle(){
  if(mode!=='run'||!['battle','boss'].includes(run.phase))return;
  if(tutorialActive){run.phase='debrief';persist();return}
- if(el('shop-window').open)el('shop-window').close();settlePurchases(run);
- const n=encounterNode(run);run.exp+=balance.expPerStop;run.formation={...run.formation,...clonePos(positions)};
- if(current.done==='Victory'){
-  const draft=dropsEquipment(run,n)?equipmentChoices(run,n):null;
-  if(n.kind==='battle')run.patrolWins++;
-  const earnedInterest=interest(run);run.gold+=rewardGold(run,n)+earnedInterest;
-  if(current.bookieTier){
-   const payouts=[[2,4,7],[3,6,10],[4,8,14]][current.bookieTier-1];
-   run.streak=Math.min(3,run.streak+1);run.chest=payouts[run.streak-1];
-   if(run.streak===3||n.kind==='boss'){
-    run.gold+=run.chest;run.chest=0;run.streak=0;
-   }
-  }
-  if(n.kind==='boss'){
-   run.phase=run.act<acts.length-1?'crossing':'win';el('runback').textContent=run.act===0?'Beyond the quay':'View expedition';
-  }else{
-   const passed=choicesAt(run).filter(v=>v.lane!==n.lane&&v.enemy).map(v=>v.enemy);
-   for(const id of passed)run.masks=[...run.masks.filter(v=>v!==id),id].slice(-2);
-   nextFloor(run,false);el('result').textContent='Victory · +'+rewardGold(run,n)+' gold · Interest · +'+earnedInterest+' gold';el('runback').textContent='Continue';
-  }
-  if(draft){
-   run.draft={choices:draft,after:run.phase};run.phase='armory';
-   el('runback').textContent='Open equipment chest';
-  }
- }else{
-  const damage=defeatDamage(run,n,current.enemies);
-  run.hp=Math.max(0,run.hp-damage);run.chest=0;run.streak=0;
-  if(run.hp)nextFloor(run,false);else run.phase='loss';
-  el('result').textContent='Defeat · −'+damage+' HP · '+run.hp+' HP';
-  el('runback').textContent='View expedition';
- }
- rewardCommand(run,current.done==='Victory');updateCommandRecord(run,n,current.done==='Victory',['loss','win'].includes(run.phase));
+ if(el('shop-window').open)el('shop-window').close();
+ const n=encounterNode(run);Object.assign(run.formation,clonePos(positions));
+ const outcome=settleEncounter(run,n,current);
+ el('result').textContent=outcome.won?'Victory · +'+outcome.gold+' gold · Interest · +'+outcome.interest+' gold':'Defeat · −'+outcome.damage+' HP · '+run.hp+' HP';
+ updateCommandRecord(run,n,outcome.won,['loss','win'].includes(run.phase));
  persist();el('runback').textContent='Continue';el('runback').hidden=false;el('reset').disabled=true;
 }
 function restoreTrial(){mode='trial';el('boss').parentElement.hidden=false;el('star').parentElement.hidden=false;el('crew-title').textContent='The casting crew';el('runback').hidden=true;el('reset').disabled=false;el('boss').value='iron-ram';positions=clonePos(basePositions);resetTrial()}
@@ -272,6 +214,6 @@ function completeStop(){
 function enterNode(n){
  if(run.phase!=='route'||!choicesAt(run).some(v=>v.lane===n.lane&&v.floor===n.floor))return;
  run.trail[run.depth]=n.lane;run.phase=n.kind==='elite'?'battle':n.kind;
- if(n.kind==='market')run.stock=marketStock();
+ if(n.kind==='market')run.stock=marketStock(run);
  persist();if(['battle','boss'].includes(run.phase))beginRunBattle();else drawMap();
 }

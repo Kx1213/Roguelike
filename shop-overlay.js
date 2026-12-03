@@ -2,12 +2,6 @@ function shopAllowed(){
  return run&&!tutorialActive&&!['loss','win'].includes(run.phase)&&(document.body.dataset.view!=='trial'||mode==='run');
 }
 function inLiveCombat(){return mode==='run'&&current.on&&!current.done}
-function refreshShelf(r){
- const free=r.freeRerolls>0;
- if(!free&&r.gold<balance.reroll)return false;
- if(free)r.freeRerolls--;else r.gold-=balance.reroll;
- r.offers=recruitOffers(r,!hasCrew(r));return true;
-}
 function openShopWindow(){
  if(!shopAllowed())return;
  const dialog=el('shop-window'),box=el('shop-body');box.replaceChildren();

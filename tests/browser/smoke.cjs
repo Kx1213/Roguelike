@@ -53,6 +53,7 @@ async function run(){
    assert.deepEqual(errors,[]);
    await ctx.close();console.log('PASS '+width+'×'+height+' '+(touch?'touch':'mouse')+' guest, recruit, legal drag/range, battle and language.');
   }
+  if(!process.argv[2])await require('./animals.cjs').exerciseAnimals(browser,url);
  }finally{await browser?.close();server.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

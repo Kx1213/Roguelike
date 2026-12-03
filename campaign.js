@@ -127,7 +127,7 @@ function settlePurchases(r){
 }
 function promoteCopies(r,key){
  const hero=r.pieces[key].hero;
- for(let level=r.pieces[key].stars;;level++){
+ for(let level=r.pieces[key].stars;level<3;level++){
   // Slot order breaks ties. An unplaced purchase at a full bench always comes last.
   const order=new Set([...fieldKeys(r),...r.bench.filter(Boolean),key]);
   const matches=[...order].filter(k=>r.pieces[k].hero===hero&&r.pieces[k].stars===level);
