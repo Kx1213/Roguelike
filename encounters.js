@@ -13,7 +13,8 @@ function assignPositions(run){
 function encounterEnemies(state,n){
  const ids=enemyRoster(state,n),act=state.act,depth=n.floor,elite=n.kind==='elite',tuning=balance.acts[act];
  if(n.kind==='boss'){
-  return enemyFormation(ids,tuning.bossHP,tuning.bossAttack,tuning.bossPeriod,6*(act+1));
+  const fauna=state.world==='animal';
+  return enemyFormation(ids,tuning.bossHP*(fauna?balance.habitatBossHealth[act]:1),tuning.bossAttack*(fauna?balance.habitatBossAttack[act]:1),tuning.bossPeriod,6*(act+1));
  }else{
   const threat=elite?1.5:n.risk==='dangerous'?1.22:n.risk==='sheltered'?.8:1;
   const hp=(characters[n.enemy].stats[0]*.62+tuning.hp+depth*tuning.hpStep)*threat;

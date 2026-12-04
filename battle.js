@@ -161,6 +161,7 @@ function arrive(s,q){
  }
 }
 function receive(s,u,raw,magic){
+ if(!magic&&u.dodgeUntil>s.t){u.dodgeUntil=0;return 0}
  const first=u.wounds.length===0,armor=u.armor+(u.id==='brindle'&&Object.values(u.shields).some(sh=>sh.value>0)?(u.rank?20:12):0);
  let dmg=Math.max(0,raw*100/(100+(magic?u.mr:armor))-(u.id==='cog'&&first?(u.rank?30:18):0));
  if(u.id==='trike'&&u.hp>u.maxHP*.5)dmg*=.8;
@@ -223,6 +224,7 @@ function resolveBasic(s,u,t,impact=false){
  if(u.id==='oarlock'||(u.id==='lark'&&(t.stun>s.t||t.rootUntil>s.t)))power+=u.atk*(u.rank?.4:.25);
  if(u.id==='pip'&&s.t-u.hopAt<=3&&!(u.fancyAt>s.t)){power+=u.atk*(u.rank?.3:.18);u.fancyAt=s.t+3;u.hopAt=-100}
  if(animals[u.id])power*=animalBasicFactor(s,u,t);
+ if(t.exposed){power+=t.exposed;t.exposed=0}
  const dealt=alliedHit(s,u,t,power);if(u.vampUntil>s.t)heal(u,dealt*(u.rank?.24:.15));if(u.mark?.target===t)u.mark.damage+=dealt;
  if(u.equipment?.includes('whalehook'))alliedHit(s,u,t,.03*t.maxHP);
  if(u.equipment?.includes('quill'))alliedHit(s,u,t,.40*u.mag,true);

@@ -63,3 +63,27 @@ function validateAnimals(){
  if(new Set(animalRoster.map(u=>u.faction+'/'+u.role)).size!==25||new Set(animalRoster.map(u=>u.active)).size!==25||new Set(animalRoster.map(u=>u.passive)).size!==25)throw Error('Animal roster identities');
 }
 validateAnimals();
+// Individual twists on the shared cast patterns are part of the player's skill description.
+const animalSkillDetails={
+ cat:['After the rake, sidestep the next physical hit within two seconds.','连击后两秒内闪避下一次物理伤害。'],
+ cheetah:['The sprint also clips a second enemy beside the landing tile.','落地时额外擦伤目标旁的一名敌人。'],
+ rabbit:['Landing grants the most wounded ally 12 mana.','落地时为生命比例最低的友军回复12法力。'],
+ raptor:['The pounce exposes its prey to the next allied basic hit.','标记猎物，使友军下一次普攻造成额外伤害。'],
+ stego:['Each extra foe caught strengthens a four-second plate shield.','每多击中一个目标，获得一层持续四秒的背板护盾。'],
+ hog:['Recover health for each foe the tusks hit.','獠牙每命中一名敌人，自身回复生命。'],
+ orca:['The last echo returns to strike the original target.','最后一道回声折返，再次命中最初的目标。'],
+ trike:['The frill staggers enemies beside the main target.','颈盾使主目标周围的敌人短暂眩晕。'],
+ goat:['If the target cannot be displaced, gain a horn shield.','若目标无法被击退，则获得角盾。'],
+ bull:['The stampede also damages enemies on either side.','践踏同时伤害目标两侧的敌人。'],
+ shark:['The breach splashes a nearby enemy if the prey is wounded.','攻击受伤猎物时，浪花会波及一名邻近敌人。'],
+ tiger:['The third cut deals extra damage against prey below half health.','第三爪对半血以下猎物造成额外伤害。'],
+ mantis:['The second scythe aims at a different nearby foe if possible.','第二镰优先斩击邻近的另一名敌人。'],
+ leopard:['Leap to a free adjacent tile before snaring the target.','定身前跃到目标附近的空地。'],
+ spider:['An adjacent enemy is also caught in the web for one second.','蛛网会额外定身一名邻近敌人一秒。'],
+ horse:['The relay advances nearby allies’ next basic attack.','接力使周围友军的下一次普攻提前。'],
+ hornet:['Needles spread to another nearby enemy when available.','有邻近敌人时，毒针会分射第二个目标。'],
+ scorpion:['The initial strike grows stronger for each venom stack on the victim.','目标每有一层毒素，初次穿刺的伤害就会提高。']
+};
+for(const [id,[en,zh]] of Object.entries(animalSkillDetails)){
+ animals[id].skill+=' · '+en;animalLexicon[en]=zh;
+}

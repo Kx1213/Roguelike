@@ -2,6 +2,9 @@
 const balance={
  hp:60, interestCap:4, expPerStop:2, expPrice:4, expPurchase:4,
  expThresholds:[0,10,28,38,48,58], openingGold:7, overtime:20, reroll:2,
+ habitatBossHealth:[1,1.27,1.80],habitatBossAttack:[1,1.18,1.55],
+ wardenPowerPerAct:.17,wardenSpeedPerAct:.12,
+ shopCostCDF:[.27,.53,.74,.90,1],
  acts:[
   {hp:330,hpStep:170,attack:43,attackStep:6,bossHP:6500,bossAttack:295,bossPeriod:1.35,reward:4},
   {hp:3400,hpStep:300,attack:135,attackStep:9,bossHP:17200,bossAttack:570,bossPeriod:1.15,reward:5},

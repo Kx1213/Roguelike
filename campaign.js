@@ -223,7 +223,7 @@ function recruitOffers(r,opening=false,random=Math.random){
   if(candidates.length)shelf.push(pick(unseen.length?unseen:candidates).id);
  }
  while(shelf.length<4){
-  const roll=random(),cost=Math.min(cap,roll<.27?1:roll<.53?2:roll<.74?3:roll<.90?4:5);
+  const roll=random(),cost=Math.min(cap,1+balance.shopCostCDF.findIndex(limit=>roll<limit));
   const priced=bag.filter(u=>u.cost===cost);shelf.push(pick(priced.length?priced:bag).id);
  }
  return shelf;

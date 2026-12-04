@@ -18,6 +18,12 @@
 | M13 | World-themed shared UI, guide matrix, all EN/ZH content and landscape parity | Pending |
 | M14 | Final balance, performance, regression, browser interactions, deployment/asset/network verification | Pending |
 
+## Active Mac checkpoint
+
+Work in this nested Roguelike checkout. The owner handles commits, pushes and hosting manually and requests a GitHub Summary and Description after each development command. Last local revision is b80db1a. Eight local files already contain animal/commander tuning, and the separate character guide PDF belongs to the owner. The previous environment verified checkpoint 22e54ec (17 logic tests, six landscape viewports, 75 combat appearances). Its eight commits have not been imported here. Preserve their results and use Second-Move-development.bundle to reconcile the checkouts. Do not reimplement those commits by guessing from this log. The older entries below describe the history, not the current work queue.
+
+Current independent work: verify that keyboard shortcuts respect the active battlefield and dialogs, and test a formation-based improvement for the Cartographer, whose baseline on this Mac won 49/96 finals (Purser 72, Warden 79). Record results against the same seeds. Physical Chrome and production Firebase account testing are open. GitHub handoff is manual.
+
 ## Resume
 Nested repository Kx1213/Roguelike; local main and remote main matched f653a03 at discovery. Uncommitted playable equipment/tutorial/UI work predates this backlog. Outer repository is unrelated and has user changes. Original art is present. Animal art tracker: all 25 × 3 stages × idle/move/basic/skill/hit/death unproduced and unverified. No claim of physical Chrome testing.
 Baseline verified on development/worlds. Four equipment tests, all 25 hero panels, both acts, bilingual onboarding, drag cancellation, swaps, saves and six simulated landscape sizes passed. Firebase responses were simulated. Actual phone and live browser verification pending. Next: implement prospective basic attack reach with the battle distance function. See GAME_DESIGN.md for acceptance detail and deferred work.

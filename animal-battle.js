@@ -14,23 +14,40 @@ animalRoster.forEach((u,i)=>{
 function animalCast(s,u,b,spec,strength){
  const scale=spec.power*strength*(1+.22*u.rank),phys=u.atk*scale,magic=u.mag*scale;
  const hit=(v,p,spell=false)=>{if(v?.hp){alliedHit(s,u,v,p,spell);v.hitAt=s.t}};
- const near=s.enemies.filter(v=>v.hp&&distance(v,b)<=1);
+ const near=s.enemies.filter(v=>v.hp&&distance(v,b)<=1),other=near.find(v=>v!==b);
+ const wasWounded=b.hp<b.maxHP;
  switch(spec.move){
- case 'leap':{const p=adjacent(s,u,b);if(p)movePiece(s,u,p,.27);hit(b,phys);break}
- case 'sweep':near.forEach(v=>hit(v,phys));break;
+ case 'leap':{const p=adjacent(s,u,b);if(p)movePiece(s,u,p,.27);hit(b,phys);
+  if(u.id==='raptor')b.exposed=.28*u.atk;
+  if(u.id==='cheetah')hit(other,.55*phys);
+  if(u.id==='rabbit'){const ally=wounded(s);if(ally)ally.mana=Math.min(ally.cap,ally.mana+12)}
+  break}
+ case 'sweep':near.forEach(v=>hit(v,phys));
+  if(u.id==='stego'&&near.length>1)addShield(s,u,'tailfan',(near.length-1)*u.mag*.45,4);
+  if(u.id==='hog')heal(u,near.length*u.mag*.24);
+  break;
  case 'chain':[b,...s.enemies.filter(v=>v!==b&&v.hp).sort((a,c)=>distance(b,a)-distance(b,c))].slice(0,3).forEach((v,i)=>hit(v,magic*.74**i,true));break;
- case 'charge':{hit(b,phys);const x=b.x+Math.sign(b.x-u.x),y=b.y+Math.sign(b.y-u.y);if(b.hp&&openTile(s,x,y,b))movePiece(s,b,{x,y},.28);break}
- case 'execute':hit(b,phys*(1+.85*(1-b.hp/b.maxHP)));break;
- case 'flurry':hit(b,.40*phys);for(const delay of [.12,.24])s.queue.push({kind:'cut',owner:u,target:b,at:s.t+delay,power:.38*phys});break;
- case 'snare':hit(b,magic,true);b.rootUntil=s.t+2;break;
- case 'rally':for(const v of s.units.filter(v=>v.hp&&distance(u,v)<=2)){addShield(s,v,'pride',magic,4);v.mana=Math.min(v.cap,v.mana+9)}break;
+ case 'charge':{hit(b,phys);const x=b.x+Math.sign(b.x-u.x),y=b.y+Math.sign(b.y-u.y);if(b.hp&&openTile(s,x,y,b))movePiece(s,b,{x,y},.28);
+  else if(u.id==='goat')addShield(s,u,'switchback',u.mag*.8,4);
+  if(u.id==='bull')near.filter(v=>v!==b).forEach(v=>hit(v,phys*.45));
+  if(u.id==='trike')near.filter(v=>v!==b).forEach(v=>v.stun=s.t+.7);
+  break}
+ case 'execute':hit(b,phys*(1+.85*(1-b.hp/b.maxHP)));if(u.id==='shark'&&wasWounded)hit(other,phys*.45);break;
+ case 'flurry':hit(b,.40*phys);
+  s.queue.push({kind:'cut',owner:u,target:u.id==='mantis'&&other?other:b,at:s.t+.12,power:.38*phys},
+   {kind:'cut',owner:u,target:b,at:s.t+.24,power:(u.id==='tiger'&&b.hp<b.maxHP/2?.68:.38)*phys});
+  if(u.id==='cat')u.dodgeUntil=s.t+2;break;
+ case 'snare':if(u.id==='leopard')movePiece(s,u,adjacent(s,u,b),.23);
+  hit(b,magic,true);b.rootUntil=s.t+2;if(u.id==='spider'&&other)other.rootUntil=s.t+1;break;
+ case 'rally':for(const v of s.units.filter(v=>v.hp&&distance(u,v)<=2)){addShield(s,v,'pride',magic,4);v.mana=Math.min(v.cap,v.mana+9);if(u.id==='horse')v.next=Math.max(s.t,v.next-.38)}break;
  case 'mend':{const v=wounded(s);heal(v,magic);addShield(s,v,'anemone',.45*magic,4);break}
  case 'ward':for(const v of [u,s.units.find(v=>v!==u&&v.hp&&distance(u,v)<=1)])addShield(s,v,'shell',magic,5);break;
  case 'wave':for(const v of s.enemies)hit(v,.60*magic,true);break;
- case 'sting':hit(b,.7*magic,true);for(let i=1;i<=3;i++)s.queue.push({kind:'chime',owner:u,target:b,at:s.t+i,power:.22*magic});break;
+ case 'sting':hit(b,(.7+(u.id==='scorpion'?.09*(b.venom?.stacks||0):0))*magic,true);
+  for(let i=1;i<=3;i++)s.queue.push({kind:'chime',owner:u,target:u.id==='hornet'&&i===2&&other?other:b,at:s.t+i,power:.22*magic});break;
  case 'grip':hit(b,phys);b.stun=s.t+2;break;
  }
- if(u.id==='orca')u.echoHit=true;
+ if(u.id==='orca'){u.echoHit=true;hit(b,magic*.32,true)}
  if(u.id==='spino'){
   const far=s.units.filter(v=>v!==u&&v.hp).sort((a,c)=>distance(u,c)-distance(u,a))[0];
   if(far)far.mana=Math.min(far.cap,far.mana+12);

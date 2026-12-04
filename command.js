@@ -2,7 +2,7 @@ const commanders={
  snowball:{name:'The Purser',style:'Snowball',active:'Stake the purse',passive:'Winning streak',
   action:'Stake 2 gold before battle. A win returns 5 gold.',effect:'Consecutive victories grant up to 3 extra gold per battle.',cooldown:3},
  comeback:{name:'The Warden',style:'Comeback',active:'Hold the line',passive:'Deep reserves',
-  action:'Shield each ally for 8%, 16% or 24% of maximum HP as the acts progress.',effect:'After a victory, recover 2 HP. Allies gain 8% attack and magic per completed act.',cooldown:3},
+  action:'Shield each ally for 8%, 16% or 24% of maximum HP as the acts progress.',effect:'After a victory, recover 2 HP. Each cleared act gives allies 17% power and 12% attack speed.',cooldown:3},
  adaptive:{name:'The Cartographer',style:'Adaptive',active:'Turn the flank',passive:'Survey the field',
   action:'The front two rows gain 18% health. The back three rows gain 18% attack speed for the next battle.',effect:'Each market or forge grants a free shop refresh.',cooldown:2}
 };
@@ -38,7 +38,8 @@ const powerCards={
 function commandFormation(s,r){
  for(const u of s.units){
   if(r.commander==='comeback'){
-   const factor=1+(r.passive?.08*r.act:0);
+   const factor=1+(r.passive?balance.wardenPowerPerAct*r.act:0);
+   if(r.passive)u.as*=1+balance.wardenSpeedPerAct*r.act;
    u.atk*=factor;u.mag*=factor;
    if(r.armed)addShield(s,u,'warden',u.maxHP*.08*(1+r.act),8);
   }

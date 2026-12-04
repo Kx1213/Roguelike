@@ -245,7 +245,15 @@ el('codextab').onclick=()=>{closePanel();if(document.body.dataset.view!=='guide'
 el('guideback').onclick=()=>previousView==='expedition'?drawMap():(showView('trial'),syncBattle());
 el('fight').onclick=()=>{if(current.done&&mode==='trial'){resetTrial();return}fight()};
 el('reset').addEventListener('click',closePanel);el('overlay').addEventListener('click',e=>{if(e.target===el('overlay'))closePanel()});
-document.addEventListener('keydown',e=>{if(e.repeat||el('entry').open)return;if(e.key==='Escape'&&!el('overlay').open){e.preventDefault();openPanel('menu')}else if(e.code==='Space'&&!el('overlay').open&&!el('trial').hidden&&!e.target.closest('button,select,input')){e.preventDefault();if(!el('fight').disabled&&!el('fight').hidden)el('fight').click()}});
+function gameShortcut(e){
+ if(e.defaultPrevented||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return;
+ if(e.key==='Escape'){e.preventDefault();openPanel('menu');return}
+ if(e.code!=='Space'||document.body.dataset.view!=='trial'||el('trial').inert)return;
+ if(e.target.closest?.('button,a[href],select,input,textarea,summary,[contenteditable]:not([contenteditable="false"])'))return;
+ const button=el('fight');
+ if(!button.disabled&&!button.hidden){e.preventDefault();button.click()}
+}
+document.addEventListener('keydown',gameShortcut);
 syncBattle();drawMap();
 
 // Capture the activation before a shop, map or modal replaces its controls.

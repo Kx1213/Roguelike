@@ -9,7 +9,7 @@
  "Stake the purse":"押注战利品","Winning streak":"连胜分红","Hold the line":"坚守阵线","Deep reserves":"厚积薄发","Turn the flank":"侧翼调动","Survey the field":"勘测地形",
  "Stake 2 gold before battle. A win returns 5 gold.":"战前押下 2 金币，胜利返还 5 金币。","Consecutive victories grant up to 3 extra gold per battle.":"连胜每场额外获得最多 3 金币。",
  "Shield each ally for 8%, 16% or 24% of maximum HP as the acts progress.":"依幕数给全体友军施加 8%、16% 或 24% 最大生命值护盾。",
- "After a victory, recover 2 HP. Allies gain 8% attack and magic per completed act.":"胜利回复 2 点统帅生命。每通过一幕，全队攻击和法强提高 8%。",
+ "After a victory, recover 2 HP. Each cleared act gives allies 17% power and 12% attack speed.":"胜利回复 2 点统帅生命。每通过一幕，全队攻击和法强提高17%，攻速提高12%。",
  "The front two rows gain 18% health. The back three rows gain 18% attack speed for the next battle.":"下场战斗前两排生命提高 18%，后三排攻速提高 18%。","Each market or forge grants a free shop refresh.":"经过市场或锻炉时获得一次免费刷新。",
  "Power cards":"强化卡","Coiled Spring":"蓄能弹簧","Ward Pennant":"守护旌旗","Broadside":"舷侧齐射","Allies start with 12 extra mana.":"全体开战时额外获得 12 法力。","All allies open battle with a shield worth 10% of maximum HP for 6 seconds.":"全体开战时获得 10% 最大生命值护盾，持续 6 秒。","Basic attack and magic power increase by 10%.":"攻击力和法术强度提高 10%。",
  "Original World":"原初世界","Choose your expedition":"选择远征","World":"世界","Begin expedition":"启程","Back":"返回","Commander health":"统帅生命","Gold":"金币","Command ready":"战术已部署",
