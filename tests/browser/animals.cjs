@@ -21,9 +21,10 @@ async function exerciseAnimals(browser,url){
   const signatures=await page.evaluate(async()=>{
    const canvas=document.createElement('canvas');canvas.width=canvas.height=160;
    const g=canvas.getContext('2d',{willReadFrequently:true}),results={};
-   const fingerprint=()=>{let hash=2166136261,opaque=0;const data=g.getImageData(0,0,160,160).data;
-    for(let i=0;i<data.length;i+=4){if(data[i+3]>100)opaque++;hash=Math.imul(hash^data[i]^data[i+1]<<8^data[i+3]<<16,16777619)}
-    if(opaque<80)throw Error('Empty animal artwork');return hash>>>0};
+   const fingerprint=(opacity,label)=>{let hash=2166136261,opaque=0;const data=g.getImageData(0,0,160,160).data;
+    const minAlpha=100*opacity;
+    for(let i=0;i<data.length;i+=4){if(data[i+3]>minAlpha)opaque++;hash=Math.imul(hash^data[i]^data[i+1]<<8^data[i+3]<<16,16777619)}
+    if(opaque<80)throw Error('Empty animal artwork: '+label);return hash>>>0};
    for(const id of Object.keys(animals)){
     const stages=[];
     for(let stars=1;stars<=3;stars++){
@@ -34,9 +35,10 @@ async function exerciseAnimals(browser,url){
       if(action==='walk')u.walk={start:.82,end:1.50,from:{x:3,y:5}};
       if(action==='basic'||action==='cast')u.pose={type:action,start:.6,contact:1,end:1.4,target:{x:5,y:4}};
       if(action==='damage')u.hitAt=1;
-      g.clearRect(0,0,160,160);paintAnimal(g,img,u,{...poseOf(u,1),x:78,y:140},1,action==='death'?.65:0,136);
+      const fall=action==='death'?.65:0;
+      g.clearRect(0,0,160,160);paintAnimal(g,img,u,{...poseOf(u,1),x:78,y:140},1,fall,136);
       if(action==='cast')paintAnimalImpact(g,{id,stars,kind:'animal-skill',a:{x:50,y:64},b:{x:95,y:75}},.4);
-      actions.push(fingerprint());
+      actions.push(fingerprint(1-fall,id+' '+stars+'★ '+action));
      }
      if(new Set(actions).size!==6)throw Error(id+' '+stars+' has repeated action frames');stages.push(actions[0]);
     }

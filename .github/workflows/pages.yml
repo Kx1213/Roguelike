@@ -8,8 +8,21 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      pages_mode: ${{ steps.pages.outputs.mode }}
     steps:
       - uses: actions/checkout@v4
+      - name: Identify the configured Pages publishing source
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          settings=$(gh api "repos/$GITHUB_REPOSITORY/pages")
+          jq '{build_type, source, html_url}' <<< "$settings"
+          jq -r '"mode=" + .build_type' <<< "$settings" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -22,7 +35,7 @@ jobs:
         with:
           path: _site
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/development/worlds' && needs.build.outputs.pages_mode == 'workflow'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
